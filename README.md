@@ -1,0 +1,256 @@
+# AutoSym
+
+AutoSym finds continuous canonical symmetries of finite interacting fermion
+Hamiltonians written in [SNEG](https://github.com/rokzitko/sneg). The search
+includes pair creation and annihilation, so it can recover a spin or isospin
+algebra even after a particle-hole transformation. It works directly with
+operators; only the many-body basis and matrix-element routines construct the
+Fock space.
+
+## Getting started
+
+Tested with Wolfram Language 14.0 and SNEG 2.2.2. Make ``Needs["Sneg`"]``
+available or load `sneg.m` first with `Get`. From the AutoSym directory,
+evaluate the following in a fresh kernel, loading the packages before entering
+the model expressions:
+
+```wl
+Get["AutoSym.wl"]
+Get["Examples/Models.wl"]
+```
+
+Alternatively, if the directory containing `AutoSym/` is on `$Path`, load
+the main package with ``Needs["AutoSym`"]``. The example constructors are
+optional.
+
+```wl
+snegfermionoperators[d, f];
+snegrealconstants[u, v, x];
+levels = {d[], f[]};
+h = u/2 isozsq[d[]] + v hop[d[], f[]] + x (number[d[]]-1);
+
+r = FindSymmetries[h, levels];
+Lookup[r, {"Dimension", "Rank", "LieAlgebra"}]
+(* {4, 2, "u(1) + su(2)"} *)
+
+h0 = h /. x -> 0;
+r0 = FindSymmetries[h0, levels];
+r0["LieAlgebra"]
+(* "su(2) + su(2)" *)
+AllTrue[r0["Generators"], ConservedQ[h0, #] &]
+(* True *)
+ConservedQ[h0, isospinplus[d[]] - isospinplus[f[]]]
+(* True *)
+```
+
+Here $x=\epsilon_d+U/2$. For generic nonzero $U,V$, the impurity and bath
+spins rotate together. At $x=0$ the charge generator belongs to a second
+$\mathfrak{su}(2)$; its raising operator creates a pair on the impurity **minus**
+a pair on the bath level. `ConservedQ` evaluates the full SNEG commutator and
+also accepts non-Hermitian ladder operators.
+
+Use exact numbers, e.g. `1/5` and `Pi/2`, and declare symbolic scalars with
+`snegrealconstants` or `snegcomplexconstants`. Products of operators use `nc`
+or `pow`. Supply every level, including decoupled levels, in SNEG `makebasis`
+order. A template `d[]` denotes both spin projections of a spin-1/2 level;
+`r["Modes"]` lists the actual annihilation operators. The Hamiltonian must be
+Hermitian, even in fermions and use `EMPTY` ordering. Symbolic results are
+generic: rerun the search after imposing special parameter relations.
+
+## Continuous symmetries
+
+For $M$ complex modes, write $a_j=(\gamma_{2j-1}+i\gamma_{2j})/\sqrt{2}$,
+with $\{\gamma_a,\gamma_b\}=\delta_{ab}$. The search spans all $M(2M-1)$
+Hermitian quadratics modulo constants,
+
+$$
+G=\sum_{a<b} g_{ab}\,i\gamma_a\gamma_b,\qquad g_{ab}\in\mathbb R.
+$$
+
+The traceless convention gives $i\gamma_{2j-1}\gamma_{2j}=n_j-1/2$.
+On an ordered Majorana monomial, $i[i\gamma_a\gamma_b,\cdot]$ replaces
+$\gamma_a$ by $\gamma_b$ or $\gamma_b$ by $-\gamma_a$; terms containing
+both or neither vanish. AutoSym assembles this sparse linear map and solves
+for its kernel. For symbolic phases it can use an exact specialization if
+the **entire** specialized kernel also annihilates the original matrix.
+
+`FindSymmetries` returns an association:
+
+| Key | Meaning |
+|---|---|
+| `"Dimension"`, `"Generators"` | Number of independent conserved generators and their SNEG expressions |
+| `"Planes"`, `"Coefficients"` | Ordered axis pairs and one row of coefficients per generator |
+| `"StructureConstants"` | $[G_i,G_j]=i\sum_k f_{ij}{}^k G_k$ |
+| `"Center"`, `"Rank"`, `"CartanGenerators"` | Central operators and a maximal commuting set (including the center) |
+| `"LieAlgebra"`, `"SimpleFactors"` | Compact Lie algebra, factor types, ranks, dimensions and simple-root indices |
+| `"CartanMatrix"` | $A_{ij}=2(\alpha_i,\alpha_j)/(\alpha_i,\alpha_i)$ in the returned simple-root order |
+
+`"Classify" -> False` stops after finding the generators. For a non-Abelian
+algebra, the root calculation uses 50-digit numerical diagonalization of the
+adjoint action and checks root residuals, Cartan integers and dimensions.
+`"CartanNormalization"` maps Cartan weights into the orthonormal coordinates
+of `"PositiveRoots"` and `"SimpleRoots"`. If identification is inconclusive,
+for example because the generator coefficients still contain parameters,
+`"LieAlgebra"` is `Missing["Unclassified"]`; the exact kernel and brackets
+remain available. The algebra does not specify the global group or central
+quotients. In particular orbital $\mathfrak{so}(3)$ is printed as `su(2)`.
+
+Local moments can participate in the continuous search:
+
+```wl
+snegspinoperators[{s, 1/2}];
+bath = {f[1], f[2]};
+hk = KondoZBW[s[], bath, {1, 1}];
+FindSymmetries[hk, bath, "Spins" -> {s[]}]["LieAlgebra"]
+(* "su(2) + usp(4)" *)
+```
+
+Each local moment contributes its three spin generators. Use at most one
+Cartesian component per moment in each monomial. The discrete and Fock-space
+routines currently require purely fermionic models.
+
+## Finding enhanced symmetry
+
+```wl
+snegrealconstants[j];
+dots = {d[1], d[2]};
+bath = {f[1], f[2]};
+hh = HundZBW[dots, bath, 3, j, 1];
+scan = FindSymmetryEnhancements[hh, Join[dots, bath], j];
+scan["GenericDimension"]
+(* 9 *)
+Sort[Lookup[#, {"Value", "Dimension"}] & /@ scan["Enhancements"]]
+(* {{-12, 21}, {0, 12}, {4, 13}} *)
+```
+
+The exchange convention is $-J\,\mathbf S_1\cdot\mathbf S_2$. The scan takes
+one real polynomial parameter, with the other coefficients fixed to exact
+numbers. A nonzero maximal minor bounds the candidate set; the full matrix
+is evaluated at each real root. This detects increases in the **dimension**
+of the continuous symmetry algebra. Classify each point by substituting
+into the Hamiltonian before calling `FindSymmetries`.
+
+## Many-body states and selection rules
+
+```wl
+b = SymmetryAdaptedBasis[r0];
+Sort[Lookup[#, {"Dimension", "Multiplicity"}] & /@ IrrepDecomposition[r0]]
+(* {{1, 2}, {3, 1}, {3, 1}, {4, 2}} *)
+transitions = SelectionRules[b, d[CR, UP]];
+```
+
+The 16 states of the symmetric Anderson cluster comprise two singlets, a
+spin triplet, an isospin triplet and two copies of the $(2,2)$ multiplet.
+`b["Blocks"]` separates fermion parity and simultaneous Cartan weights.
+Each row of `"Vectors"` contains ket coefficients in `b["FockStates"]`
+order. Weight spaces can contain several irreps. `SelectionRules` returns
+the nonzero operator blocks, with one-based `"Bra"` and `"Ket"` indices and
+the corresponding `"Matrix"`. These are matrix elements in the weight
+basis, not energy eigenstates.
+
+`IrrepDecomposition` finds highest-weight vectors by nulling the projections
+onto positive-root neighbors. It gives SNEG `vc` states, parity, Cartan
+weights, Dynkin labels, multiplicities and Weyl dimensions. The sum of
+dimensions times multiplicities is checked against $2^M$. Both routines
+require numerical Cartan coefficients and default to `"MaxModes" -> 8`;
+the full basis has $2^M$ vectors of length $2^M$. Calls restore SNEG's
+`BASIS`; use `makebasis[b["Levels"]]` before applying other SNEG operators
+to the returned `vc` states.
+
+## Discrete transformations and Andreev qubits
+
+```wl
+leads = {f[-1], f[1]};  (* L, R *)
+junction = Prepend[leads, d[]];
+hp = AndreevPairZBW[d[], leads, 2, 1, 1/5, 1/2, 2/5, Pi];
+group = FindDiscreteSymmetries[hp, junction];
+group["Order"]
+(* 32 *)
+ops = DiscreteSymmetryElements[group];
+AllTrue[ops, Expand[SymmetryAction[hp, #] - hp] === 0 &]
+(* True *)
+```
+
+The finite search allows mode permutations, particle-hole exchanges and
+phases $\{1,-1,i,-i\}$, with or without complex conjugation. It solves the
+sign constraints over $\mathbb F_2$. The order counts actions on operators,
+including elements of continuous groups. It is not the number of disconnected
+components. Each action includes `"Rules"`, `"Antiunitary"` and `"ParitySign"`
+(the sign of the transformed fermion parity). `SymmetryAction` conjugates
+scalar coefficients for antiunitaries. The default limits are
+`"MaxNodes" -> 100000` for the permutation search and `"MaxOrder" -> 4096`
+for enumeration. Exceeding either returns `$Failed`.
+
+In the [pair-qubit gauge](https://doi.org/10.21468/SciPostPhys.20.5.147),
+both spin-orbit links point along $R\to d\to L$. At $\lambda=1/2$,
+$\nu=1$, $\phi=\pi$, the search includes the unitary action
+
+$$
+d^\dagger_\sigma\mapsto d_\sigma,\qquad
+f^\dagger_{L\sigma}\mapsto i f_{L\bar\sigma},\qquad
+f^\dagger_{R\sigma}\mapsto -i f_{R\bar\sigma}.
+$$
+
+The extra spin-dependent sign printed in Eq. (9) makes the square of the
+map reverse the hybridization of Eq. (1). `Tests/Andreev.wlt` checks both
+forms directly, along with the transformation of charge, spin and the
+phase derivative of the Hamiltonian.
+
+In the [spin-qubit gauge](https://arxiv.org/abs/2610.08557), the gaps are
+real and the spin axis is $z$. With symmetric contacts, $\nu=1$ and
+$W_N=0$, a continuous charge survives at finite $W_S$:
+
+```wl
+snegrealconstants[phi, ws];
+hs = AndreevSpinZBW[d[], leads, 2, 1, 1, 0, ws, phi];
+q = (bcs[d[]] - anhop[f[-1], f[1]])/2;
+{FindSymmetries[hs, junction]["Dimension"], ConservedQ[hs, q]}
+(* {2, True} *)
+```
+
+The two generators can be chosen as $S^z_{\rm tot}$ and $Q$ above.
+On the electron operators $\eta$ acts as $\exp[i\pi(Q+S^z_{\rm tot})]$.
+The tests also check energy-reflected bath pairs and the gauge equivalence
+under $\phi\mapsto\phi+2\pi$.
+
+## Regression models
+
+Run the suite from the AutoSym directory:
+
+```sh
+math -noinit -noprompt -script Tests/Run.wl
+```
+
+`Examples/Models.wl` supplies the atom, normal and superconducting Anderson
+models, Hund, multichannel Kondo, SU(4), three-orbital and two Andreev
+junction constructors. Tests also perform an explicit canonical change of
+variables. For the [three-orbital models](https://doi.org/10.1103/PhysRevB.94.165140),
+the convention is
+
+$$
+H_d=\frac{U-3J}{2}(N_d-3)^2+x(N_d-3)-2J\mathbf S^2
+    -\frac{\alpha J}{2}\mathbf L^2,\qquad
+x=\epsilon_0+\frac52(U-3J).
+$$
+
+| Three equivalent ZBW bath levels | Quadratic dimension | Atomic two-electron multiplets |
+|---|---:|---|
+| Kanamori, $\alpha=1$ | 7 | $9+5+1$ |
+| Dworin–Narath, $\alpha=0$ | 12 | $9+6$ |
+| $J=0$, $U\ne0$ | 36 | $15$ |
+
+```wl
+dots = d /@ Range[3];
+bath = f /@ Range[3];
+Table[
+  h3 = ThreeOrbitalZBW[dots, bath, 8, 1, 1, alpha, 1];
+  FindSymmetries[h3, Join[dots, bath]]["LieAlgebra"],
+  {alpha, {1, 0}}]
+(* {"u(1) + su(2) + su(2)", "u(1) + su(2) + su(3)"} *)
+```
+
+The tests distinguish the 21-dimensional $\mathfrak{so}(7)$ Hund algebra
+from the $\mathfrak{usp}(6)$ factor of Dworin–Narath at $U=3J$, $x=0$.
+These are symmetries of the supplied finite Hamiltonian. Extending them to
+a Wilson chain requires checking its additional terms; low-energy emergent
+symmetries and higher-degree conserved operators are outside this search.
