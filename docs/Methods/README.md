@@ -23,7 +23,7 @@ with $`\{\gamma_a,\gamma_b\}=\delta_{ab}`$. The search spans all $M(2M-1)$
 Hermitian quadratics modulo constants,
 
 ```math
-G=\sum_{a<b} g_{ab}\,i\gamma_a\gamma_b,\qquad g_{ab}\in\mathbb R.
+G=\sum_{a\lt b} g_{ab}\,i\gamma_a\gamma_b,\qquad g_{ab}\in\mathbb R.
 ```
 
 The traceless convention gives $`i\gamma_{2j-1}\gamma_{2j}=n_j-1/2`$.
@@ -361,7 +361,7 @@ matrix elements over every magnetic projection and both copy indices.
 Clebsch–Gordan orthogonality gives a contribution
 
 ```math
-\frac{d_b}{\prod_\ell(2K_\ell+1)}\operatorname{Tr}(R^\dagger R).
+\frac{d_b}{\prod_\ell(2K_\ell+1)}\mathop{\mathrm{Tr}}(R^\dagger R).
 ```
 
 Distinct components are orthogonal in this sum. Use the creation blocks

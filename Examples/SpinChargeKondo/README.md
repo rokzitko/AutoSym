@@ -69,7 +69,7 @@ with zero site energies.
 
 Let $X$ implement this transformation and take a stationary density matrix
 $\rho$ with $X\rho X^\dagger=\rho$, for example the full Gibbs ensemble.
-For $`\chi_{AB}^R(t)=-i\theta(t)\operatorname{Tr}\rho[A(t),B]`$, inserting
+For $`\chi_{AB}^R(t)=-i\theta(t)\mathop{\mathrm{Tr}}\rho[A(t),B]`$, inserting
 $X^\dagger X$ and commuting $X$ through the propagator gives
 
 ```math

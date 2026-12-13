@@ -216,7 +216,7 @@ and recompute the full rank at each. A constant nonzero minor rules out
 enhancements on the entire real line.
 
 For example $C(x)=(x,1)^T$ has a pivot that can vanish at zero but never
-loses rank. For $\operatorname{diag}(x,x-1)$ either root increases
+loses rank. For $\mathop{\mathrm{diag}}(x,x-1)$ either root increases
 the nullity. Substituting these parameters into a *generic basis*
 would miss both. If the maximum entry degree is $p$, the certificate has
 degree at most $rp$. Root isolation rather than matrix assembly can
@@ -231,7 +231,7 @@ eliminate $`y_i=-r/p`$ and clear denominators known to be nonzero. On the
 zero branch keep the equation $r=0$. Dropping it would introduce spurious
 free directions. Continue until counting free coefficients suffices.
 
-For $C=\operatorname{diag}(x,y)$ there are two rank-one half-axis pairs
+For $C=\mathop{\mathrm{diag}}(x,y)$ there are two rank-one half-axis pairs
 excluding the origin and a separate rank-zero intersection. For the
 single entry $x^2+y^2$ the only real zero is the origin. Treating every
 polynomial factor as if it defined a real hypersurface gives the wrong
@@ -382,7 +382,7 @@ Each independent vector gives one copy, not a new weight. With
 $\rho$ half the sum of positive roots, the Weyl dimension formula is
 
 ```math
-\dim V_\lambda=\prod_{\alpha>0}
+\dim V_\lambda=\prod_{\alpha\gt 0}
 \frac{(\lambda+\rho,\alpha)}{(\rho,\alpha)}.
 ```
 
@@ -396,8 +396,8 @@ The sum of dimensions times multiplicities must be $D$.
 
 For each simple SU(2) factor reconstruct an exact Cartan operator $`J_z`$
 from the numerical integer coroot labels $2m$ on the weight spaces.
-On the algebra, $`\operatorname{ad}_{J_z}`$ has eigenvalues $0,\pm1$.
-The projector onto $+1$ is $`(\operatorname{ad}_{J_z}^2+\operatorname{ad}_{J_z})/2`$.
+On the algebra, $`\mathop{\mathrm{ad}}_{J_z}`$ has eigenvalues $0,\pm1$.
+The projector onto $+1$ is $`(\mathop{\mathrm{ad}}_{J_z}^2+\mathop{\mathrm{ad}}_{J_z})/2`$.
 Apply it to a noncommuting generator,
 fix the ladder phase and normalize to $`[J_+,J_-]=2J_z`$.
 Act on the highest states with

@@ -101,13 +101,19 @@ def check_math(page, text, formulas):
     # \{ and \, lose their backslashes, and pairs of _ or * can become emphasis.
     protected = Counter(re.findall(r"\$`([^`\n]+)`\$", text))
     for mode, tex in formulas:
+        # GitHub's browser renderer can read <b in a sum as an HTML tag.
+        # It also rejects \operatorname even when the Markdown API accepts it.
+        if "<" in tex or ">" in tex:
+            raise ValueError(f"{page}: use \\lt or \\gt for inequalities: {tex}")
+        if re.search(r"\\operatorname\b", tex):
+            raise ValueError(f"{page}: use \\mathop{{\\mathrm{{...}}}} for named operators: {tex}")
         if mode["t"] == "DisplayMath":
             if f"```math\n{tex}\n```" not in text:
                 raise ValueError(f"{page}: use a math fence for {tex.strip()}")
             if re.search(r"\\\\[ \t]*$", tex, re.M):
                 raise ValueError(f"{page}: move the row break to the next line in {tex}")
-        elif re.search(r"[<>&\n]", tex):
-            raise ValueError(f"{page}: use one line and \\lt or \\gt for inline math: {tex}")
+        elif re.search(r"[&\n]", tex):
+            raise ValueError(f"{page}: use one line without & for inline math: {tex}")
         elif re.search(r"[\[\]_*|]|\\[^a-zA-Z]", tex) or f"-${tex}$" in text:
             protected[tex] -= 1
             if protected[tex] < 0:

@@ -360,7 +360,7 @@ Table[
 (* {{}, {-Sqrt[3],Sqrt[3]}, {-Sqrt[3],Sqrt[3]}} *)
 ```
 
-In the tuned dispersive cluster let $`s=\operatorname{sgn}W_S`$ and choose
+In the tuned dispersive cluster let $`s=\mathop{\mathrm{sgn}}W_S`$ and choose
 the normalized field with $`[S^z_{\mathrm{tot}},\chi_s]=-\chi_s/2`$. Then
 $`[H,\chi_s]=-s\sqrt{3}\,\chi_s`$. Its anticommutator spectral function
 is a unit-weight line at $s\sqrt{3}$, since

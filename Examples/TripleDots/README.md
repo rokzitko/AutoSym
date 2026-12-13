@@ -12,7 +12,7 @@ In the script these are `c[1]` through `c[3]` and `c[4]` through `c[6]`.
 Set $`N=\sum_i n_i`$ and
 
 ```math
-H_d=-N+2\sum_{i<j} n_i n_j=N(N-2),\qquad
+H_d=-N+2\sum_{i\lt j} n_i n_j=N(N-2),\qquad
 H=H_d+\sum_i V_i(d_i^\dagger f_i+\mathrm{H.c.}).
 ```
 

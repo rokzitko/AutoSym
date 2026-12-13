@@ -118,7 +118,7 @@ vanishes because pairs with opposite energy transfers have equal
 weight. Since $`[H,Q]_{bk}=(E_b-E_k)Q_{bk}`$, the second moment is
 
 ```math
-m_2=D^{-1}\operatorname{Tr}\left([H,Q]^\dagger[H,Q]\right).
+m_2=D^{-1}\mathop{\mathrm{Tr}}\left([H,Q]^\dagger[H,Q]\right).
 ```
 
 Compute the commutator **before** restricting to the two-dot space. The

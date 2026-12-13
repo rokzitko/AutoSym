@@ -383,7 +383,7 @@ localized spins.
 
 When checking a degenerate eigenvalue numerically compare projectors
 or traces over the complete eigenspace. The quantity
-$`\operatorname{Tr}(\Pi_b O\Pi_k O^\dagger)`$ is a sum of nonnegative
+$`\mathop{\mathrm{Tr}}(\Pi_b O\Pi_k O^\dagger)`$ is a sum of nonnegative
 squared amplitudes independent of both basis choices. A single entry
 from an arbitrarily chosen eigenvector is not. For a claimed exact zero
 use a symbolic proof or exact algebraic test, reserving numerical

@@ -186,7 +186,7 @@ These $2^{2M}$ Hermitian words are orthogonal with respect to the
 normalized trace:
 
 ```math
-2^{-M}\operatorname{Tr}(B_A B_B)=2^{-|A|}\delta_{AB}.
+2^{-M}\mathop{\mathrm{Tr}}(B_A B_B)=2^{-|A|}\delta_{AB}.
 ```
 
 To see this, cancel coincident axes. Every nonempty residual word has
@@ -217,7 +217,7 @@ of generators commuting with every generator. Commuting with the
 Hamiltonian alone is a weaker condition.
 
 The representation by real skew matrices has a positive invariant metric,
-$-\operatorname{tr}(XY)/2$. In this compact setting the algebra splits
+$-\mathop{\mathrm{tr}}(XY)/2$. In this compact setting the algebra splits
 into its Abelian center and simple ideals. A **Cartan subalgebra** is a
 maximal commuting subalgebra. Its dimension is the rank and includes the
 center. For spin SU(2), any chosen spin axis suffices. Physical charges
@@ -337,7 +337,7 @@ sectors even without a minus sign in the commutation law.
 
 ### What degeneracy buys
 
-Write $`H=\sum_E E\Pi_E`$, $`m_E=\operatorname{rank}\Pi_E`$. Sandwiching
+Write $`H=\sum_E E\Pi_E`$, $`m_E=\mathop{\mathrm{rank}}\Pi_E`$. Sandwiching
 the equation $`[H,O]=0`$ between spectral projectors gives
 $`(E-E')\Pi_E O\Pi_{E'}=0`$. Each equal-energy block is unrestricted.
 The **commutant** is the direct sum of matrix algebras on these blocks.
@@ -400,7 +400,7 @@ integral, and this reasoning no longer normalizes it by a scalar.
 Define $`G^R_{aa^\dagger}(t)=-i\theta(t)\langle\{a(t),a^\dagger\}\rangle`$
 and use Fourier factor $e^{i\omega t}$. For a canonical field with
 $`[H,a]=-\epsilon a`$, the spectral function
-$-\operatorname{Im}G^R/\pi$ is $\delta(\omega-\epsilon)$.
+$-\mathop{\mathrm{Im}}G^R/\pi$ is $\delta(\omega-\epsilon)$.
 A different probe $d$ need not see that line. If $`[d,n_a]=0`$, then
 matrix elements changing $`n_a`$ are exactly zero. Energy differences
 alone predict possible positions, not intensities.

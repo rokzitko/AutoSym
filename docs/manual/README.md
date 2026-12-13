@@ -19,7 +19,10 @@ bars or escaped punctuation, use GitHub's protected inline form, e.g.
 ``$`\{a_i,a_j^\dagger\}=\delta_{ij}`$``. This keeps Markdown from
 interpreting the TeX as emphasis or removing the anticommutator braces.
 Use the protected form after a hyphen as well, e.g. ``spin-$`1/2`$``.
-Write inline inequalities with `\lt` and `\gt`.
+Write inequalities with `\lt` and `\gt` even in display equations.
+GitHub can read `<b` in a sum as an HTML tag, leaving an unmatched brace.
+Use `\mathop{\mathrm{Tr}}` for a named operator: GitHub's browser renderer
+rejects `\operatorname` even when the Markdown API preserves it.
 
 Put display equations in fenced blocks labelled `math`. In multiline
 equations put `\\` at the start of the next row: GitHub can add a
