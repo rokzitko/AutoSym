@@ -30,6 +30,70 @@ VerificationTest[
   TestID -> "NRG data: polarized two-channel order, bond versus site indexing and complex singlet pairing"]
 
 VerificationTest[
+  Module[{file = CreateTemporary[], seed, rows, values},
+    seed = NRGSeed[NRGSymmetry[HubbardAtom[d[], 2], {d[]}, {d[]}]];
+    ExportNRGData[file, seed, <|"Xi" -> {{1/2}}|>,
+      "Doublets" -> <|"A" -> d[], "X" -> I nc[d[CR,UP], 1-number[d[],DO]], "Zero" -> 0|>,
+      "Triplets" -> <|"S" -> spinz[d[]]|>];
+    rows = Import[file, "Table"];
+    DeleteFile[file];
+    values[tag_] := With[{i = First[FirstPosition[rows, {tag}, Missing[], {1}]]},
+      rows[[i+3;;i+1+2 rows[[i+1,1]];;2,1]]];
+    {MemberQ[rows, {"#","COMPLEX"}], values["dA"] == N[{1,-Sqrt[2]}],
+      values["dX"] == {"(0.,1.)",0}, values["dZero"] == {0,0}, values["tS"] == N[{0,Sqrt[3]/2,0}]}],
+  ConstantArray[True, 5],
+  TestID -> "NRG data: atomic QS reduced creator, projected Hubbard transition and spin vector"]
+
+VerificationTest[
+  Module[{file = CreateTemporary[], seed, rows, at},
+    seed = NRGSeed[NRGSymmetry[0, {d[]}, {d[]}, "SymmetryType" -> "QSZ4"]];
+    ExportNRGData[file, seed, <|"Xi" -> {{1/2}}|>,
+      "Doublets" -> <|"A" -> d[], "U" -> d[CR,UP]|>,
+      "Triplets" -> <|"X" -> spinx[d[]], "Sp" -> spinplus[d[]]|>];
+    rows = Import[file, "Table"];
+    DeleteFile[file];
+    at[tag_] := First[FirstPosition[rows, {tag}, Missing[], {1}]];
+    {rows[[at["dA"]+{3,5,7,9},1]] == {1,1,1,-1},
+      rows[[at["dU"]+{3,5,7,9},1]] == {0,1,1,0},
+      rows[[at["tX"]+Range[5]]] == {{2},{0,0,0,2},{1/2},{0,2,0,0},{1/2}},
+      rows[[at["tSp"]+{3,5},1]] == {0,1}}],
+  ConstantArray[True, 4],
+  TestID -> "NRG data: spin-filtered creation and transverse transfers modulo four, including zero blocks"]
+
+VerificationTest[
+  Module[{file = CreateTemporary[], seed, rejected, write, up = d[CR,UP]},
+    seed = NRGSeed[NRGSymmetry[0, {d[],f[]}, {f[]}]];
+    write[opts__] := ExportNRGData[file, seed, <|"Xi" -> {{1/2}}|>, opts];
+    Export[file, "original", "Text"];
+    rejected = Quiet[Join[
+      Table[write["Doublets" -> <|"A" -> op|>], {op, {d[CR,DO], d[AN,DO], up+d[CR,DO],
+        nc[up, spinz[f[]]], f[CR,1,UP], 0.5 up, v up}}],
+      Table[write["Triplets" -> <|"S" -> op|>], {op, {spinx[d[]], spinz[d[]]+number[f[]],
+        nc[spinz[d[]], spinz[f[]]]}}],
+      {write["Doublets" -> {d[]}], write["Triplets" -> <|"S-S" -> spinz[d[]]|>],
+       write["Doublets" -> <|"A" -> d[]|>, "Scalars" -> <|"A" -> 1|>]}]];
+    With[{result = {AllTrue[rejected, # === $Failed &], Import[file, "Text"]}},
+      DeleteFile[file]; result]],
+  {True, "original"},
+  TestID -> "NRG data: reject wrong projections, rank admixtures, invalid coefficients and ambiguous names"]
+
+VerificationTest[
+  Module[{file = CreateTemporary[], seed, write, rejected},
+    seed[type_] := NRGSeed[NRGSymmetry[0, {d[]}, {d[]},
+      "Chain" -> "ParticleHoleSymmetric", "SymmetryType" -> type]];
+    write[type_, opt_] := ExportNRGData[file, seed[type], <|"Xi" -> {{1/2}}|>, opt];
+    rejected = Quiet[Join[
+      Table[write[type, "Doublets" -> <|"A" -> d[]|>], {type, {"U1","SU2","P"}}],
+      {write["ISO", "Doublets" -> <|"A" -> d[AN,DO]|>],
+       write["ISO", "Triplets" -> <|"S" -> spinz[d[]]|>],
+       write["ISOSZ", "Triplets" -> <|"S" -> spinx[d[]]|>],
+       write["QSZ", "Triplets" -> <|"S" -> spinz[d[]]|>]}]];
+    DeleteFile[file];
+    AllTrue[rejected, # === $Failed &]],
+  True,
+  TestID -> "NRG data: require explicit fields without spin labels and guard unsupported spin spectra"]
+
+VerificationTest[
   Module[{file = CreateTemporary[], seed, valid, rejected},
     seed = NRGSeed[NRGSymmetry[HubbardAtom[d[], 2], {d[]}, {d[]},
       "Chain" -> "ParticleHoleSymmetric"]];

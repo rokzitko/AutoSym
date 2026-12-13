@@ -32,7 +32,7 @@ NRGSymmetry::usage =
 NRGSeed::usage =
   "NRGSeed[match] builds the exact initial energy multiplets and reduced chain-end fermion blocks for a purely fermionic NRGSymmetry result. \"MaxModes\" defaults to 8.";
 ExportNRGData::usage =
-  "ExportNRGData[file, seed, tables] writes NRG Ljubljana version-9 data for an NRGSeed ending at site zero. Each column of \"Xi\" (required), \"Zeta\" and \"Delta\" adds one Wilson site per channel. Match \"Lambda\", \"z\", \"Discretization\" and \"BandRescale\" to param. \"Scalars\" accepts named Hermitian symmetry-preserving SNEG operators.";
+  "ExportNRGData[file, seed, tables] writes NRG Ljubljana version-9 data for an NRGSeed ending at site zero. Each column of \"Xi\" (required), \"Zeta\" and \"Delta\" adds one Wilson site per channel. Match \"Lambda\", \"z\", \"Discretization\" and \"BandRescale\" to param. Supply named exact SNEG operators in associations: \"Scalars\" for Hermitian invariants, \"Doublets\" for fermionic fields (highest SU(2) components) and \"Triplets\" for spin vectors (m=0 for QS or SPSU2, transverse for QSZ, SPU1, QSZ4 or SPZ4).";
 
 Begin["`Private`"];
 

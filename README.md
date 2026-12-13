@@ -449,10 +449,8 @@ Omitted tables are zero. Use one row per channel in `ends` order and
 followed by all spin-down rows for `"Xi"` and `"Zeta"`; the on-site term
 is then $\sum_\sigma\zeta_{j\sigma}(n_{j\sigma}-1/2)$. Singlet `"Delta"`
 still has one row per channel. The exporter accepts numerical coefficients,
-including complex pairing, and writes double-precision data. `"Scalars"`
-accepts exact Hermitian operators invariant under the selected symmetry.
-Use names starting with a letter and containing only ASCII letters, digits
-and underscores. Invalid inputs return `$Failed` before writing the file.
+including complex pairing, and writes double-precision data. Invalid
+inputs return `$Failed` before writing the file.
 
 Use the seed's `symtype` and `polarized` in `param`, with `Ninit=0`,
 `tri=old`, `substeps=false`, `absolute=false` and
@@ -464,6 +462,67 @@ $\omega_0=D A_\Lambda\Lambda^{3/2-z}$, where
 $A_\Lambda=(1-\Lambda^{-1})/\log\Lambda$ for `Z` or `C` and
 $A_\Lambda=(1+\Lambda^{-1})/2$ for `Y`. The `e` block stores the
 unscaled ground energy. The solver rescales each added Wilson term.
+
+### Impurity spectra and spin response
+
+For the same Anderson chain, choose `QS` and compute the per-spin impurity
+spectrum and the local spin susceptibility at $T=1/4$. With all states
+retained, the full-density-matrix (FDM) calculation gives the finite
+chain's thermal Lehmann sum.
+
+```wl
+qs = NRGSeed[NRGSymmetry[initial, cluster, ends, "SymmetryType" -> "QS"]];
+specRun = CreateDirectory[];
+specFile[name_] := FileNameJoin[{specRun, name}];
+ExportNRGData[specFile["data"], qs, <|"Xi" -> {{1/2,1/3}}|>,
+  "Doublets" -> <|"A" -> d[]|>, "Triplets" -> <|"S" -> spinz[d[]]|>];
+Export[specFile["param"], StringRiffle[{"[param]", "symtype=QS", "Lambda=2",
+  "keep=512", "T=0.25", "specd=A-A", "spect=S-S", "fdm=true",
+  "savebins=true", "broaden=false", "fdmmats=true", "mats=4", ""}, "\n"], "Text"];
+solver = RunProcess[{"nrg"}, ProcessDirectory -> specRun];
+{solver["ExitCode"], FileExistsQ[specFile["DONE"]]}
+(* {0, True} *)
+bins = BinaryReadList[specFile["spec_FDM_dens_A-A.bin"], {"Real64","Real64"}];
+sz = Import[specFile["spin_FDMmats_dens_S-S.dat"], "Table"];
+{Total[bins[[All,2]]], -sz[[1,2]]}
+(* {1., 0.3738226385} *)
+```
+
+The binary file contains pairs of energy and **integrated weight** for
+`reim=false` (default). The weights sum to
+$\langle\{d_\uparrow,d_\uparrow^\dagger\}\rangle=1$. The Matsubara columns
+are frequency, real part and imaginary part. Here $\langle S_d^z\rangle=0$,
+so $\chi_{\rm loc}=-G_{zz}(i0)$, including degenerate transitions.
+
+The operator options take associations with distinct names matching
+`[A-Za-z][A-Za-z0-9_]*`. Use exact SNEG expressions. For a pair `A-B`
+the solver adjoints `A`; the matrix-element product is
+$\langle j|A|i\rangle^*\langle j|B|i\rangle$.
+
+- `"Scalars"` (`specs`) takes Hermitian operators invariant under the
+  selected symmetry, including `spinz[d[]]` when spin SU(2) is not used.
+- `"Doublets"` (`specd`) takes fermionic fields. With an `SS` label,
+  `d[]` denotes `d[CR,UP]`; the other spin is related by symmetry.
+  With an `SSZ` label, `d[]` supplies both creators in distinct blocks:
+  request `specd=A-A-u A-A-d`, including for the `Z4` types. With `U1`,
+  `SU2` or `P`, specify the fields separately, e.g.
+  `<|"Au" -> d[CR,UP], "Ad" -> d[CR,DO]|>` and `specd=Au-Au Ad-Ad`.
+  Explicit fields may be composite. They must raise `Q` by one if present,
+  reverse `P` if present, change `SSZ` by $\pm1$ where applicable, and
+  have $K=q=1/2$ for each SU(2) factor. For example, in `SPSU2` the pair
+  `"A" -> d[CR,UP]`, `"Hole" -> d[AN,DO]` gives the anomalous propagator
+  with `specd=A-Hole`.
+- `"Triplets"` (`spect`) takes the $q=0$ component of a rank-one spin
+  tensor for `QS` and `SPSU2`. For `QSZ`, `SPU1`, `QSZ4` and `SPZ4`,
+  supply the actual transverse operator, e.g. `spinx[d[]]` or
+  `spinplus[d[]]`, with $\Delta\mathrm{SSZ}=\pm2$ and no charge transfer
+  when `Q` is conserved. No spherical-component prefactor is applied.
+
+AutoSym rejects `"Triplets"` for `ISO`, `ISO2` and `ISOSZ`. The tested
+version-9 solver uses a unit spin-response trace factor in these types.
+The required factor is $(2I+1)(2S_{\rm bra}+1)/3$ for `ISO` and `ISO2`,
+and $2I+1$ for `ISOSZ`. It depends on the multiplets at each iteration.
+Use `QS` for the first two or `QSZ` for `ISOSZ` to compute spin spectra.
 
 ## Discrete transformations and Andreev qubits
 
@@ -569,7 +628,9 @@ It uses `nrg` on `PATH` or the absolute path in `NRG_EXECUTABLE`. For all
 12 supported types it compares the untruncated, projection-resolved
 absolute energies and thermal charge fluctuations with direct SNEG
 calculations, including polarized chains, complex pairing and both
-isospin sign conventions.
+isospin sign conventions. It also checks negative-, zero- and
+positive-frequency FDM weights and the first four Matsubara values
+against direct Lehmann sums, including mixed and anomalous correlators.
 
 ```sh
 math -noinit -noprompt -script Tests/NRGSolver.wl

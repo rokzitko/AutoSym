@@ -3,7 +3,11 @@ ExportNRGData::tables = "Supply \"Xi\" and optional \"Zeta\" and \"Delta\" matri
 ExportNRGData::chain = "The Wilson coefficients violate the `1` chain assumption of the seed.";
 ExportNRGData::scale = "Use Lambda > 1, 0 < z <= 1, positive BandRescale and Discretization \"Y\", \"C\" or \"Z\".";
 ExportNRGData::real = "Expected a finite real number representable in double precision, got `1`.";
-ExportNRGData::scalar = "Supply an association of named, Hermitian symmetry scalars. Check the operator and its name: `1`.";
+ExportNRGData::names = "Supply associations of operators with distinct names starting with an ASCII letter and containing only letters, digits and underscores.";
+ExportNRGData::scalar = "Operator `1` must be a Hermitian scalar of the selected symmetry.";
+ExportNRGData::doublet = "Operator `1` must have the fermion transfers for `2` and be the highest component of every SU(2) doublet. For U1, SU2 and P specify the field explicitly.";
+ExportNRGData::triplet = "Operator `1` must be the m=0 spin vector component for QS or SPSU2, or a transverse operator for QSZ, SPU1, QSZ4 or SPZ4.";
+ExportNRGData::spin = "Triplet spectra are unavailable for `1`. For ISO or ISO2 choose QS, for ISOSZ choose QSZ. Use Scalars for symmetry-preserving spin components.";
 
 (* Convert only at the data boundary. In particular subtract the ground
    energy before rounding, even for a large constant offset in H. *)
@@ -62,10 +66,11 @@ nrgBadSeed[] := (Message[ExportNRGData::seed]; Throw[$Failed, invalid]);
 
 (* The solver looks up every symmetry-allowed pair, including zero
    matrices. It infers the matrix dimensions from the two energy lists. *)
-nrgPairs[seed_, labels_] := Module[{mod4, allowed},
+nrgPairs[seed_, labels_, tag_:"d"] := Module[{mod4, allowed},
   mod4 = MemberQ[{"QSZ4","SPZ4"}, seed["SymmetryType"]];
-  allowed[label_, diff_] := Switch[label,
-    "Q", diff == 1, "P", diff != 0, "SSZ" /; mod4, OddQ[diff], _, Abs[diff] == 1];
+  allowed[label_, diff_] := If[tag === "d",
+    Switch[label, "Q", diff == 1, "P", diff != 0, "SSZ" /; mod4, OddQ[diff], _, Abs[diff] == 1],
+    If[label === "Q", diff == 0, Abs[diff] == 2 || (!mod4 && diff == 0)]];
   Select[Tuples[Range[Length[labels]], 2], And @@ MapThread[allowed,
     {seed["QuantumNumbers"], labels[[First[#]]] - labels[[Last[#]]]}] &]
 ];
@@ -82,25 +87,61 @@ nrgMatrices[blocks_, pairs_, sizes_, padZeros_:False] := Module[{ids, matrices, 
     {p, Map[nrgValue, m, {2}]}, {p, pairs}]
 ];
 
-nrgScalars[seed_, scalars_, sizes_] := Module[{bad, pairs, blocks},
-  bad[name_] := (Message[ExportNRGData::scalar, name]; Throw[$Failed, invalid]);
-  If[!AssociationQ[scalars], bad[scalars]];
-  pairs = Table[{i,i}, {i, Length[sizes]}];
-  Table[
-    If[!StringQ[name] || !StringMatchQ[name, RegularExpression["[A-Za-z][A-Za-z0-9_]*"]], bad[name]];
-    blocks = ReducedMatrixElements[seed, scalars[name]];
-    If[blocks === $Failed || !AllTrue[blocks, #["Bra"] == #["Ket"] &&
-       AllTrue[#["Ranks"], zeroQ] && AllTrue[Flatten[#["Matrix"] - ConjugateTranspose[#["Matrix"]]], zeroQ] &],
-      bad[name]];
-    {"s" <> name, nrgMatrices[blocks, pairs, sizes, True]}, {name, Keys[scalars]}]
+(* A named d block has no spin slot. SSZ distinguishes the two transfers;
+   SS relates them by Clebsch-Gordan coefficients. Without either label
+   the caller must select the physical field, including its spin. *)
+nrgDoublet[seed_, op_] := Module[{level = asLevel[op], labels = seed["QuantumNumbers"]},
+  If[!MemberQ[seed["Levels"], level], Return[op]];
+  Which[
+    MemberQ[labels, "SS"], conj[First[doublet[level]]],
+    MemberQ[labels, "SSZ"], Total[conj /@ doublet[level]],
+    True, $Failed]
+];
+
+(* Quantum-number differences alone do not determine tensor rank. Keep
+   one fixed SU(2) component across all sectors and all named operators
+   so that mixed correlators use consistent phases and normalization. *)
+nrgComponentQ["s", b_] := AllTrue[b["Ranks"], zeroQ] &&
+  AllTrue[Flatten[b["Matrix"] - ConjugateTranspose[b["Matrix"]]], zeroQ];
+nrgComponentQ["d", b_] := AllTrue[Join[b["Ranks"], b["Component"]], # == 1/2 &];
+nrgComponentQ["t", b_] := If[b["Ranks"] === {}, b["Bra"] != b["Ket"],
+  b["Ranks"] === {1} && b["Component"] === {0}];
+
+nrgObservables[seed_, labels_, sizes_, pairs_, scalars_, doublets_, triplets_] := Module[
+  {type = seed["SymmetryType"], groups = {scalars,doublets,triplets}, names, allowed, make},
+  If[!AllTrue[groups, AssociationQ], Message[ExportNRGData::names]; Throw[$Failed, invalid]];
+  names = Join @@ (Keys /@ groups);
+  If[!DuplicateFreeQ[names] || !AllTrue[names,
+      StringQ[#] && StringMatchQ[#, RegularExpression["[A-Za-z][A-Za-z0-9_]*"]] &],
+    Message[ExportNRGData::names]; Throw[$Failed, invalid]];
+  (* In the checked version-9 solver, ISO/ISO2 and ISOSZ inherit a unit
+     spin trace factor. The missing multiplicities are shell dependent
+     and cannot be absorbed into the seed reduced matrix elements. *)
+  If[Length[triplets] > 0 && !MemberQ[{"QS","SPSU2","QSZ","SPU1","QSZ4","SPZ4"}, type],
+    Message[ExportNRGData::spin, type]; Throw[$Failed, invalid]];
+  allowed["s"] = Table[{i,i}, {i, Length[sizes]}];
+  allowed["d"] = pairs;
+  If[Length[triplets] > 0, allowed["t"] = nrgPairs[seed, labels, "t"]];
+  make[tag_, name_, input_] := Module[{op, blocks},
+    op = If[tag === "d", nrgDoublet[seed, input], input];
+    blocks = If[op === $Failed, $Failed, ReducedMatrixElements[seed, op]];
+    If[blocks === $Failed || !AllTrue[blocks, MemberQ[allowed[tag], {#["Bra"],#["Ket"]}] &&
+        nrgComponentQ[tag, #] &],
+      Switch[tag, "s", Message[ExportNRGData::scalar, name],
+        "d", Message[ExportNRGData::doublet, name, type], "t", Message[ExportNRGData::triplet, name]];
+      Throw[$Failed, invalid]];
+    {tag <> name, nrgMatrices[blocks, allowed[tag], sizes, True]}
+  ];
+  Join[KeyValueMap[make["s", ##] &, scalars], KeyValueMap[make["d", ##] &, doublets],
+    KeyValueMap[make["t", ##] &, triplets]]
 ];
 
 Options[ExportNRGData] = {"Lambda" -> 2, "z" -> 1, "Discretization" -> "Z",
-  "BandRescale" -> 1, "Scalars" -> <||>};
+  "BandRescale" -> 1, "Scalars" -> <||>, "Doublets" -> <||>, "Triplets" -> <||>};
 ExportNRGData[file_String, seed_Association, input_Association, OptionsPattern[]] := Catch[Module[
   {type = seed["SymmetryType"], scheme = OptionValue["Discretization"], lambda, z, band, scale,
    k, slots, n, normal, anomalous, multiplets, labels, sizes, energies, ground, pairs,
-   fields, scalars, operator, table, lines},
+   fields, observables, operator, table, lines},
   If[!KeyExistsQ[nrgLabels, type] || seed["QuantumNumbers"] =!= nrgLabels[type] ||
      !BooleanQ[seed["Polarized"]] || !KeyExistsQ[seed, "Chain"] ||
      !MatchQ[seed["Multiplets"], {__Association}], nrgBadSeed[]];
@@ -121,18 +162,19 @@ ExportNRGData[file_String, seed_Association, input_Association, OptionsPattern[]
   pairs = nrgPairs[seed, labels];
   fields = Flatten[MapIndexed[{"f " <> nrgRow[#2-1], nrgMatrices[#1, pairs, sizes]} &,
     seed["FBlocks"], {2}], 1];
-  scalars = nrgScalars[seed, OptionValue["Scalars"], sizes];
+  observables = nrgObservables[seed, labels, sizes, pairs,
+    OptionValue["Scalars"], OptionValue["Doublets"], OptionValue["Triplets"]];
   operator[{name_, matrices_}] := {name, ToString[Length[matrices]],
     {nrgRow[Flatten[labels[[First[#]]]]], nrgRow /@ Last[#]} & /@ matrices};
   table[rows_] := {ToString[n], nrgRow[#]} & /@ rows;
   lines = {"# Input file for NRG Ljubljana (AutoSym)", "# symtype " <> type,
     "# Lambda " <> nrgText[lambda] <> " z " <> nrgText[z] <> " discretization " <> scheme <>
       " bandrescale " <> nrgText[band] <> " polarized " <> If[seed["Polarized"], "true", "false"],
-    If[FreeQ[{fields,scalars,anomalous}, _Complex], {}, "# COMPLEX"],
+    If[FreeQ[{fields,observables,anomalous}, _Complex], {}, "# COMPLEX"],
     "#!9", nrgRow[{k,n,Length[labels]}], "# SCALE " <> nrgText[scale],
     MapThread[{nrgRow[#1], ToString[#2], nrgRow[nrgReal /@ ((#3-ground)/SetPrecision[scale,Infinity])]} &,
       {labels, sizes, energies}],
-    operator /@ fields, "e", nrgText[nrgReal[ground]], operator /@ scalars,
+    operator /@ fields, "e", nrgText[nrgReal[ground]], operator /@ observables,
     "z", table[normal], If[anomalous === {}, {}, {"Z", table[anomalous]}]};
   Export[file, StringRiffle[Flatten[lines], "\n"] <> "\n", "Text", CharacterEncoding -> "ASCII"]
 ], invalid];
