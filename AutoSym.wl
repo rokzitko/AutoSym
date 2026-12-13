@@ -27,6 +27,10 @@ MultipletBasis::usage =
   "MultipletBasis[result] constructs complete orthonormal multiplets and normalized ladders for a fermionic U(1) and SU(2) product algebra. \"Hamiltonian\" -> H diagonalizes H on the copy indices of each multiplet. \"LadderPhases\" specifies exact phase factors multiplying JPlus in simple-root order. The default \"MaxModes\" is 8.";
 ReducedMatrixElements::usage =
   "ReducedMatrixElements[basis, op] resolves a SNEG operator in a MultipletBasis into tensor ranks and components. Each reduced matrix acts on the multiplicity indices and multiplies the ket-operator-bra Clebsch-Gordan coefficients.";
+NRGSymmetry::usage =
+  "NRGSymmetry[H, levels, ends] checks standard NRG Ljubljana symmetries for spin-1/2 fermions with one terminal level per Wilson channel. \"Chain\" is \"Normal\" (default), \"ParticleHoleSymmetric\" or \"Superconducting\". Use \"Polarized\" -> True for spin-dependent chains, \"Spins\" for local moments, or \"SymmetryType\" to select a compatible subgroup.";
+NRGSeed::usage =
+  "NRGSeed[match] builds the exact initial energy multiplets and reduced chain-end fermion blocks for a purely fermionic NRGSymmetry result. \"MaxModes\" defaults to 8.";
 
 Begin["`Private`"];
 
@@ -37,6 +41,7 @@ Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "Enhancements.wl"}]];
 Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "Discrete.wl"}]];
 Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "Weights.wl"}]];
 Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "Multiplets.wl"}]];
+Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "NRG.wl"}]];
 
 End[];
 EndPackage[];

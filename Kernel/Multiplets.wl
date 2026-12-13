@@ -70,7 +70,7 @@ Options[MultipletBasis] = Join[Options[SymmetryAdaptedBasis],
   {"LadderPhases" -> Automatic, "Hamiltonian" -> None}];
 MultipletBasis[result_Association, OptionsPattern[]] := Catch[Block[{BASIS}, Module[
   {phases = OptionValue["LadderPhases"], h = OptionValue["Hamiltonian"], n, basis, states,
-   highest, axes, order, raises, lower, centers, multiplets, rows, mat, energies},
+   highest, axes, order, raises},
   If[!KeyExistsQ[result, "SimpleFactors"] || result["Spins"] =!= {} ||
      !AllTrue[result["SimpleFactors"], #["Type"] === "A1" &],
     Message[MultipletBasis::algebra]; Return[$Failed]];
@@ -83,27 +83,35 @@ MultipletBasis[result_Association, OptionsPattern[]] := Catch[Block[{BASIS}, Mod
   If[basis === $Failed, Return[$Failed]];
   states = basis["FockStates"];
   highest = highestWeights[result, basis];
-  If[h =!= None,
-    majoranaTerms[h, modeData[basis["Levels"], {}]];
-    mat = algebraicFockMatrix[h, states];
-    If[mat === $Failed, Message[MultipletBasis::energy]; Return[$Failed]];
-    highest = energyCopies[#, mat] & /@ highest];
   axes = spinAxes[result, basis["Blocks"]];
   order = Ordering[FromDigits[Reverse[List @@ #], 2] & /@ states];
   raises = MapThread[raisingOperator[#1, result["Generators"], states, order, #2] &, {axes, phases}];
+  assembleMultiplets[basis["Levels"], states, highest, axes, raises, result["Center"], h]
+]], invalid];
+
+(* Both the discovered algebra and a fixed NRG subgroup supply their
+   highest weights in the current SNEG basis. Check the entire Fock space. *)
+assembleMultiplets[levels_, states_, input_, axes_, raises_, center_, h_] := Module[
+  {highest = input, lower, centers, multiplets, rows, mat, energies},
+  If[h =!= None,
+    majoranaTerms[h, modeData[levels, {}]];
+    mat = algebraicFockMatrix[h, states];
+    If[mat === $Failed, Message[MultipletBasis::energy]; Throw[$Failed, invalid]];
+    highest = energyCopies[#, mat] & /@ highest];
   lower = Conjugate[matrixrepresentationvcsparse[#, states]] & /@ raises;
-  centers = matrixrepresentationvcsparse[#, states] & /@ result["Center"];
+  centers = matrixrepresentationvcsparse[#, states] & /@ center;
   multiplets = completeMultiplet[#, lower, centers] & /@ highest;
   rows = Join @@ (Join @@ #["Vectors"] & /@ multiplets);
-  If[!AllTrue[Flatten[rows . ConjugateTranspose[rows] - IdentityMatrix[Length[states]]], zeroQ],
+  If[Length[rows] != Length[states] ||
+     !AllTrue[Flatten[rows . ConjugateTranspose[rows] - IdentityMatrix[Length[states]]], zeroQ],
     badLadder[]];
   If[h =!= None,
     energies = Flatten[ConstantArray[#["Energies"], #["Dimension"]] & /@ multiplets];
     If[!AllTrue[Flatten[rows . Transpose[mat] - energies rows], zeroQ],
-      Message[MultipletBasis::energy]; Return[$Failed]]];
-  <|"Levels" -> basis["Levels"], "FockStates" -> states, "Center" -> result["Center"],
+      Message[MultipletBasis::energy]; Throw[$Failed, invalid]]];
+  <|"Levels" -> levels, "FockStates" -> states, "Center" -> center,
     "Jz" -> axes, "JPlus" -> raises, "Multiplets" -> multiplets|>
-]], invalid];
+];
 
 (* For fixed bra and ket spins the CG matrices form an orthogonal
    operator basis. Their squared norm is (2 Jbra+1)/(2 K+1) per factor.

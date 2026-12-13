@@ -328,6 +328,84 @@ SameQ @@ (Lookup[ReducedMatrixElements[iso, #], "Matrix"] & /@ spinor)
 When comparing reduced matrices from different calculations, also match
 the order, phases and possible rotations of degenerate copies.
 
+## NRG Ljubljana symmetries and initial multiplets
+
+`NRGSymmetry[H, levels, ends]` checks physical quantum numbers of the
+initial cluster and their continuation along the Wilson chains. Supply
+spin-$1/2$ fermion levels and one terminal level per channel in channel
+order. Include the terminal levels and their couplings in $H$. For example,
+the same symmetric Anderson cluster permits different reductions depending
+on the bath:
+
+```wl
+initial = AndersonZBW[d[], f[0], 3, 1];
+cluster = {d[], f[0]};
+ends = {f[0]};
+Table[NRGSymmetry[initial, cluster, ends, "Chain" -> chain]["SymmetryType"],
+  {chain, {"Normal", "ParticleHoleSymmetric", "Superconducting"}}]
+(* {"QS", "ISO", "SPSU2"} *)
+
+match = NRGSymmetry[initial, cluster, ends, "Chain" -> "ParticleHoleSymmetric"];
+Lookup[match, {"QuantumNumbers", "IsospinSigns"}]
+(* {{"II", "SS"}, {-1, 1}} *)
+seed = NRGSeed[match];
+Lookup[seed["Multiplets"], "Invar"]
+(* {{1,1}, {1,3}, {2,2}, {3,1}} *)
+Length[seed["FBlocks"][[1,1]]]
+(* 6 *)
+```
+
+The assumed continuation has one to eight independent channels, real
+nearest-neighbor hoppings and simultaneous addition of all channels.
+`"Normal"` (default) allows arbitrary spin-independent on-site energies.
+`"ParticleHoleSymmetric"` sets them to zero. `"Superconducting"` allows
+on-site singlet pairing as well as normal terms. `"Polarized" -> True`
+allows spin-dependent diagonal coefficients, retaining at most axial
+spin symmetry. The checks use the supplied spin frame. For example, a
+hidden spin SU(2) of a spin-orbit coupled junction need not act as the
+physical total spin required by `SPSU2`.
+
+`"SeedSymmetries"` reports the finite-cluster checks for charge, spin,
+$S_z$ and $\exp(i\pi S_z)$. `"CompatibleTypes"` lists the applicable
+types below in preference order. `"SymmetryType" -> Automatic` selects
+the first; requesting an incompatible type returns `$Failed`. The list
+covers standard spin and charge reductions. It does not test additional
+channel, mirror, orbital or symplectic symmetry.
+
+| Conserved quantities | With spin SU(2) | With $S_z$ | With $2S_z\bmod 4$ | Without spin symmetry |
+|---|---|---|---|---|
+| Isospin SU(2) | `ISO`, `ISO2` | `ISOSZ` | — | `SU2` |
+| Charge | `QS` | `QSZ` | `QSZ4` | `U1` |
+| Fermion parity | `SPSU2` | `SPU1` | `SPZ4` | `P` |
+
+For isospin, AutoSym solves for the site signs in
+$I_+=\sum_j \eta_j c^\dagger_{j\uparrow}c^\dagger_{j\downarrow}$.
+The terminal sites are numbered $n=0$, with $\eta=+1$ for every channel
+in `ISO`, `ISOSZ` and `SU2`, and $(+1,-1)$ for the two channels of `ISO2`.
+Each real Wilson hopping reverses the sign on the next site. The returned
+`"IsospinSigns"` follow `levels` order. Local moments can participate in
+the symmetry checks via `"Spins" -> {s[]}`.
+
+`NRGSeed` requires a purely fermionic cluster with exact algebraic matrix
+elements and defaults to `"MaxModes" -> 8`. It constructs the selected
+subgroup's multiplets even when the finite Hamiltonian has a larger algebra.
+`"Invar"` follows `"QuantumNumbers"` order: `Q` is $Q=N-L$ for $L$ levels,
+`II` and `SS` are $2I+1$ and $2S+1$, and `SSZ` is $2S_z+1$ (modulo four
+for the two `Z4` types). The `P` label follows `nrginit/basis.m`:
+$P=-(-1)^Q$. The separate `"Parity"` field is always $(-1)^N$; the two
+signs differ for even $L$. `"Energies"` retain the input units and zero
+of energy. `ReducedMatrixElements[seed, op]` gives impurity operators in
+the same basis.
+
+`seed["FBlocks"][[channel+1, slot+1]]` gives the nonzero reduced blocks
+for the zero-based channel and operator numbers in `nrginit/initial.m`.
+`U1` and `SU2` have separate up and down creation slots, in that order.
+`P` has creation down, creation up, annihilation down, annihilation up.
+The other types use one slot: spin projections are distinguished by the
+sector labels or related by Clebsch–Gordan coefficients. The seed is an
+in-memory result; writing a solver `data` file also requires the Wilson
+coefficients and run-specific energy rescaling.
+
 ## Discrete transformations and Andreev qubits
 
 ```wl
