@@ -121,3 +121,14 @@ VerificationTest[
        Expand[komutator[h, field]] =!= 0}, {sign, {-1,1}}]],
   ConstantArray[{1, 0, True, True, True}, 2],
   TestID -> "Spin qubit ZBW zero mode at W_S=+/-gap, including arbitrary detuning"]
+
+VerificationTest[
+  Module[{h, r, counts},
+    Table[
+      h = AndreevSpinZBW[d[], leads, 3, 2, 1, 0, w, Pi, 7/6];
+      r = FindConservedOperators[h, junction, 1, "Parity" -> -1];
+      counts = CommutantDimensions[h, junction];
+      {r["Dimension"], AllTrue[r["Operators"], ConservedQ[h, #] &],
+       counts["OddDimension"], counts["ParityPaired"]}, {w, {1,2,-2}}]],
+  {{0,True,0,False}, {2,True,128,True}, {2,True,128,True}},
+  TestID -> "Spin qubit: discover both linear Majoranas and check complete parity pairing"]

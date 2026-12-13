@@ -3,7 +3,7 @@
 signedAction[a_, perm_, bits_] := Module[{signs, anti, g, images},
   signs = (-1)^Most[bits];
   anti = Last[bits] == 1;
-  g = Flatten[({conj[#] + #, I (conj[#] - #)} & /@ a)]/Sqrt[2];
+  g = majoranaFields[a];
   images = Expand[(#[[1]] + If[anti, -I, I] #[[2]])/Sqrt[2]] & /@
     Partition[signs g[[perm]], 2];
   (* (-1)^N is (-2 i)^M times the ordered product of all 2M axes. *)

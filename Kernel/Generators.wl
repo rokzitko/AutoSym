@@ -93,12 +93,14 @@ constraintMatrix[terms_, data_] := Module[
   SparseArray[entries, {Max[1, Length[rows]], Length[planes]}]
 ];
 
+majoranaFields[a_] := Flatten[({conj[#] + #, I (conj[#] - #)} & /@ a)]/Sqrt[2];
+
 (* Reconstruct only the occupied planes, with the scalar shifts fixed by
    tracelessness. This also fixes the central terms in the Lie brackets. *)
 operators[vectors_, data_] := Module[{a, g, n, spin, planes, plane, make},
   a = data["Modes"];
   n = 2 Length[a];
-  g = Flatten[({conj[#] + #, I (conj[#] - #)} & /@ a)]/Sqrt[2];
+  g = majoranaFields[a];
   spin = Flatten[{-#[[3]], #[[2]], -#[[1]]} & /@ data["Moments"]];
   planes = data["Planes"];
   plane[i_] := plane[i] = If[i <= Binomial[n, 2],
