@@ -7,16 +7,16 @@ symmetry also act on tunneling into the leads?
 
 ## Separate the atom from its contacts
 
-Take spinless dots $d_i$ and matching bath modes $f_i$, $i=1,2,3$.
+Take spinless dots $`d_i`$ and matching bath modes $`f_i`$, $i=1,2,3$.
 In the script these are `c[1]` through `c[3]` and `c[4]` through `c[6]`.
-Set $N=\sum_i n_i$ and
+Set $`N=\sum_i n_i`$ and
 
-$$
+```math
 H_d=-N+2\sum_{i<j} n_i n_j=N(N-2),\qquad
 H=H_d+\sum_i V_i(d_i^\dagger f_i+\mathrm{H.c.}).
-$$
+```
 
-Decompose the **atom** first. Then add the contacts with $V_i=1$.
+Decompose the **atom** first. Then add the contacts with $`V_i=1`$.
 Perturb the interaction of dots 1 and 2, double the third hopping, or
 set the three hoppings to $(1,2,3)$, one change at a time.
 
@@ -60,7 +60,7 @@ Dimensions with perturbations: {9, 5, 5, 3}
 
 The $N$-particle subspace is the exterior power of the one-electron
 space. At $N=1$ it is the fundamental $\mathbf3$; at $N=2$ the tensor
-$\epsilon_{ijk}d_j^\dagger d_k^\dagger/2$ transforms as the conjugate
+$`\epsilon_{ijk}d_j^\dagger d_k^\dagger/2`$ transforms as the conjugate
 $\overline{\mathbf3}$. They have Dynkin labels $(1,0)$ and $(0,1)$ up to
 interchanging the simple roots. Empty and full states are SU(3) singlets.
 The determinant of a general U(3) matrix distinguishes the full state
@@ -72,15 +72,15 @@ coincidence between the vacuum and a triplet cannot justify putting
 them into the same representation. From an incoherent mixture of the
 three ground states a particular dot has removal weight $1/3$ and addition
 weight $2/3$, both at excitation cost 1. These atomic weights follow
-from $\langle n_i\rangle=1/3$ and the anticommutation sum rule.
+from $`\langle n_i\rangle=1/3`$ and the anticommutation sum rule.
 
 ## The bath test
 
 Joint rotations generated in the complexified algebra by
-$d_i^\dagger d_j+f_i^\dagger f_j$ preserve the hybridization if the
-real positive $V_i$ and $V_j$ agree. The mixed commutator is proportional
-to $V_i-V_j$. A distinct $U_{12}$ preserves rotations of flavors 1 and 2
-because $n_1n_2=(n_1+n_2)(n_1+n_2-1)/2$. Either single perturbation leaves
+$`d_i^\dagger d_j+f_i^\dagger f_j`$ preserve the hybridization if the
+real positive $`V_i`$ and $`V_j`$ agree. The mixed commutator is proportional
+to $`V_i-V_j`$. A distinct $`U_{12}`$ preserves rotations of flavors 1 and 2
+because $`n_1n_2=(n_1+n_2)(n_1+n_2-1)/2`$. Either single perturbation leaves
 $\mathfrak u(2)\oplus\mathfrak u(1)$; three distinct hoppings leave three
 charges. The script checks the atomic eigenvalues and a specific broken
 transfer directly.

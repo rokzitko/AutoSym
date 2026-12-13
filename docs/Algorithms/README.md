@@ -21,7 +21,7 @@ orientations require adjoint matrices to describe the same directed path.
 
 SNEG normally orders an operator product formed with `nc`; ordinary
 `Times` treats factors as commuting. For example `pow[number[d[]],2]`
-has the one-body contribution $n_d$ as well as twice the double
+has the one-body contribution $`n_d`$ as well as twice the double
 occupancy. Computing the wrong product can give a Hermitian polynomial
 with a perfectly plausible symmetry group. Check the four local
 energies before interpreting a large calculation.
@@ -56,21 +56,21 @@ embedding requires an explicit physical-sector check.
 
 ### A hand calculation of the coefficient table
 
-Take a spinful level in up, down order and use $B_{12}=i\gamma_1\gamma_2$,
-$B_{34}=i\gamma_3\gamma_4$. The two number operators are $1/2+B_{12}$
-and $1/2+B_{34}$. Since the two planes are disjoint,
-$B_{12}B_{34}=B_{1234}$. It follows that
+Take a spinful level in up, down order and use $`B_{12}=i\gamma_1\gamma_2`$,
+$`B_{34}=i\gamma_3\gamma_4`$. The two number operators are $`1/2+B_{12}`$
+and $`1/2+B_{34}`$. Since the two planes are disjoint,
+$`B_{12}B_{34}=B_{1234}`$. It follows that
 
-$$
+```math
 \epsilon_d n+U n_\uparrow n_\downarrow
 =\epsilon_d+U/4+(\epsilon_d+U/2)(B_{12}+B_{34})+U B_{1234}.
-$$
+```
 
 The four-axis term is a volume form. Every rotation in four real
 dimensions with determinant one preserves it. Only the two-axis term
 can impose a continuous constraint. Its stabilizer preserves the complex
 structure defined by the two equally oriented planes and is U(2).
-At $\epsilon_d=-U/2$ that term vanishes, and all six planes survive.
+At $`\epsilon_d=-U/2`$ that term vanishes, and all six planes survive.
 This explains why the interacting atom can have the same continuous
 canonical group as a zero Hamiltonian but a different many-body
 commutant.
@@ -78,7 +78,7 @@ commutant.
 The distinction is measurable on the four states. When $U\ne0$ at the
 symmetric gate the two doublets give $2^2+2^2-1=7$ traceless integrals.
 The extra integral beyond the six planes can be taken as the quartic
-word, itself a function of $H$. At $U=\epsilon_d=0$ the count jumps
+word, itself a function of $H$. At $`U=\epsilon_d=0`$ the count jumps
 to $4^2-1=15$, including odd operators connecting the two doublets.
 A search for changes in the quadratic dimension will not distinguish
 these two spectra.
@@ -87,17 +87,17 @@ these two spectra.
 
 ### One column is one plane
 
-Write $H=\sum_A h_A B_A$ and $G=\sum_{a<b}g_{ab}G_{ab}$.
-Define $C_{B,ab}$ to be the coefficient of $B_B$ in $i[G_{ab},H]$.
+Write $`H=\sum_A h_A B_A`$ and $`G=\sum_{a\lt b}g_{ab}G_{ab}`$.
+Define $`C_{B,ab}`$ to be the coefficient of $`B_B`$ in $`i[G_{ab},H]`$.
 For each occupied axis $a$ of a word of length $k$, choose an absent
 axis $b$ in the same allowed block. Replace $a$ by $b$ and sort. The
-entry is $h_A$ times the sign of this permutation and a sign for
+entry is $`h_A`$ times the sign of this permutation and a sign for
 orienting the generator plane. If both axes occur, their two contraction
 terms cancel. If neither occurs, there is no contribution.
 
-As a concrete column, take $H=i\epsilon\gamma_1\gamma_2$ and
-$G=i\gamma_2\gamma_3$. Only the second axis moves, hence
-$i[G,H]=i\epsilon\gamma_1\gamma_3$. Rotating the first two axes leaves
+As a concrete column, take $`H=i\epsilon\gamma_1\gamma_2`$ and
+$`G=i\gamma_2\gamma_3`$. Only the second axis moves, hence
+$`i[G,H]=i\epsilon\gamma_1\gamma_3`$. Rotating the first two axes leaves
 the same Hamiltonian invariant. In a many-term problem different input
 words can contribute to one output word through **different** columns.
 Null vectors encode the cancellations between those rotations.
@@ -120,10 +120,10 @@ calculation also underlying the Majorana approach of
 spatial locality, so rotations can exchange an impurity and bath orbital.
 It does not search arbitrary nonlinear maps of fields.
 
-For certain trigonometric inputs a regular specialization $C_*$ can
+For certain trigonometric inputs a regular specialization $`C_*`$ can
 greatly simplify the calculation. A minor nonzero at that point is
 generically nonzero, giving
-$\dim\ker C_{\mathrm{generic}}\leq\dim\ker C_*$. If **every** independent
+$`\dim\ker C_{\mathrm{generic}}\leq\dim\ker C_*`$. If **every** independent
 specialized vector annihilates the original symbolic matrix, the opposite
 bound follows as well. If the check fails, the symbolic system must be
 solved. A generator that turns continuously with the superconducting
@@ -136,14 +136,14 @@ against the original constraints.
 
 Embed each coefficient row in a skew matrix with the listed upper
 triangle. Commuting these matrices realizes the same brackets as
-$-i[G_i,G_j]$. If $V$ is the $d$ by $P$ matrix of independent rows,
+$`-i[G_i,G_j]`$. If $V$ is the $d$ by $P$ matrix of independent rows,
 choose $d$ independent columns. Restricting to those coordinates and
 multiplying by the inverse square submatrix determines the linear
 combination for each bracket. This uses closure of the stabilizer.
 One can check the result directly with `komutator` in the original fields.
 
-Write $(F_i)_{jk}=f_{ij}{}^k$. Then $c_iG_i$ is central precisely when
-$\sum_i c_i F_i=0$. To find a Cartan subalgebra, begin with available
+Write $`(F_i)_{jk}=f_{ij}{}^k`$. Then $`c_iG_i`$ is central precisely when
+$`\sum_i c_i F_i=0`$. To find a Cartan subalgebra, begin with available
 commuting diagonal charges and intersect their centralizers inside the
 conserved algebra. If the residual subalgebra is non-Abelian, choose a
 noncentral element in it and take its centralizer there. The dimension
@@ -169,7 +169,7 @@ Positive roots not resolvable into sums of two positives are simple.
 Cartan entries must be close to integers with the appropriate signs,
 and component dimensions must sum correctly. The root tests use an
 absolute threshold $10^{-15}$. These checks discriminate, for instance,
-the rank-three dimension-21 types $B_3$ and $C_3$ by root lengths.
+the rank-three dimension-21 types $`B_3`$ and $`C_3`$ by root lengths.
 
 The brackets require $d^3$ stored coefficients. Dense diagonalization
 of a single adjoint combination is cubic in $d$; testing all pairs of
@@ -180,13 +180,13 @@ match physical rotations before assigning the global symmetry group.
 
 ### Reading a root calculation by hand
 
-For a single spin factor take the ordered basis $S_x,S_y,S_z$ and choose
-$S_z$ as Cartan generator. The adjoint action sends $S_x$ to $iS_y$,
-$S_y$ to $-iS_x$ and $S_z$ to zero. On the first two coordinates it is
+For a single spin factor take the ordered basis $`S_x,S_y,S_z`$ and choose
+$`S_z`$ as Cartan generator. The adjoint action sends $`S_x`$ to $`iS_y`$,
+$`S_y`$ to $`-iS_x`$ and $`S_z`$ to zero. On the first two coordinates it is
 
-$$
+```math
 \begin{pmatrix}0&-i\\ i&0\end{pmatrix}.
-$$
+```
 
 Its positive eigenvector $(1,i)^T$ is the raising operator, not a spinor
 state. The two nonzero eigenvalues are $\pm1$ in this normalization,
@@ -195,7 +195,7 @@ spin-half representation the weights are $\pm1/2$ and the positive root
 connects them. The highest Dynkin label is therefore
 $2(1/2)\cdot1/1^2=1$.
 
-If elimination returns $2S_z$ instead, the raw weights become $\pm1$
+If elimination returns $`2S_z`$ instead, the raw weights become $\pm1$
 and the root is 2. Comparing the rescaled weights to the old root would
 give the wrong highest vectors. Applying the same metric transformation
 to both preserves the answer. This is especially important in a direct
@@ -225,9 +225,9 @@ dominate the cost.
 ### More than one parameter
 
 Represent rows as equations linear in the unknown generator coefficients.
-For a pivot $p(\mathbf g)y_i+r=0$, first ask whether $p=0$ and $p\ne0$
+For a pivot $`p(\mathbf g)y_i+r=0`$, first ask whether $p=0$ and $p\ne0$
 are each feasible in the current real domain. On the nonzero branch,
-eliminate $y_i=-r/p$ and clear denominators known to be nonzero. On the
+eliminate $`y_i=-r/p`$ and clear denominators known to be nonzero. On the
 zero branch keep the equation $r=0$. Dropping it would introduce spurious
 free directions. Continue until counting free coefficients suffices.
 
@@ -252,16 +252,16 @@ test the omitted phase separately.
 ### Clifford products without state vectors
 
 Let $A,B$ be ordered sets with overlap $k$, and let $s$ count pairs
-$a\in A,b\in B$ for which $a>b$. Sorting and contracting gives
+$a\in A,b\in B$ for which $`a\gt b`$. Sorting and contracting gives
 
-$$
+```math
 B_A B_B=(-1)^s2^{-k} i^{k-(|A|\bmod2)(|B|\bmod2)}
 B_{A\triangle B}.
-$$
+```
 
 The output index is the symmetric difference. For Hermitian words the
 reverse product is the adjoint, so only imaginary coefficients contribute
-to $-i[B_A,B_B]$. A bit mask represents the set; intersection, exclusive
+to $`-i[B_A,B_B]`$. A bit mask represents the set; intersection, exclusive
 or and prefix parities implement the three required counts. Since $H$
 is even, the output parity is the trial parity. An even interaction of
 degree $q$ and an input of degree $k'$ can produce degree $q+k'-2$
@@ -269,7 +269,7 @@ at one shared axis. For a quartic interaction this exceeds the input
 degree by two.
 
 For a cutoff $d$ there are
-$W=\sum_{k\in\mathcal K}\binom{2M}{k}$ columns, with $\mathcal K$
+$`W=\sum_{k\in\mathcal K}\binom{2M}{k}`$ columns, with $\mathcal K$
 the selected positive degrees through $\min(d,2M)$. Assembly tests one
 product per Hamiltonian word and trial word. The full range has
 $4^M-1$ columns. A rightmost-pivot reduction, with words in ascending
@@ -285,12 +285,12 @@ below $k$. The finite-dimensional double commutant theorem gives
 $\mathcal A=(\mathcal A')'$. To see why, decompose the space into
 irreducible modules for $\mathcal A$, grouping equivalent copies:
 
-$$
+```math
 \mathcal H=\bigoplus_\lambda V_\lambda\otimes W_\lambda .
-$$
+```
 
-The algebra acts as the full matrix algebra on each $V_\lambda$ times
-the identity on $W_\lambda$. Its commutant acts on $W_\lambda$ instead.
+The algebra acts as the full matrix algebra on each $`V_\lambda`$ times
+the identity on $`W_\lambda`$. Its commutant acts on $`W_\lambda`$ instead.
 Taking the commutant a second time restores the first algebra.
 
 Start with all integrals of $H$. Intersect with the centralizers of
@@ -307,11 +307,11 @@ primitive charges.
 ### Counting without constructing integrals
 
 Construct the exact two parity matrices and characteristic polynomials
-$p_\pm$. For a square-free decomposition $\prod_j f_j(E)^j$ with pairwise
-coprime square-free $f_j$, the distinct energy count is
-$\sum_j\deg f_j$, while $\sum_j j^2\deg f_j$ counts commuting Hermitian
+$`p_\pm`$. For a square-free decomposition $`\prod_j f_j(E)^j`$ with pairwise
+coprime square-free $`f_j`$, the distinct energy count is
+$`\sum_j\deg f_j`$, while $`\sum_j j^2\deg f_j`$ counts commuting Hermitian
 matrix elements including the identity. Apply the latter count separately
-and to $p_+p_-$. The difference gives the odd dimension. Equality of the
+and to $`p_+p_-`$. The difference gives the odd dimension. Equality of the
 monic polynomials tests complete parity pairing. This avoids numerical
 thresholds on energy spacings but still builds matrices with dimension
 of order $D$; exact characteristic polynomials may be expensive long
@@ -328,15 +328,15 @@ axes and pairs in the nonzero words must be preserved. Testing these
 invariants on a partial assignment prunes many branches; a sparse or
 zero Hamiltonian can have little distinguishing information.
 
-For a surviving permutation let $s_a\in\{0,1\}$ indicate a sign reversal
+For a surviving permutation let $`s_a\in\{0,1\}`$ indicate a sign reversal
 and $b$ indicate complex conjugation. A nonzero word of length $2k$ can
 map only to a coefficient of the same absolute value. Compare its
 coefficient, including the sign of sorting $\pi(A)$, with the target.
-Let $r_A=0$ for equality and 1 for opposite signs. The remaining test is
+Let $`r_A=0`$ for equality and 1 for opposite signs. The remaining test is
 
-$$
+```math
 \sum_{a\in A}s_a+kb=r_A\pmod2 .
-$$
+```
 
 The extra term comes from conjugating $i^k$. The binary coefficient
 matrix is common to all candidates. Its homogeneous kernel generates
@@ -344,7 +344,7 @@ the sign freedom. Each feasible new permutation needs one particular
 lift. The action on signed axes and on $\pm i$ gives a faithful finite
 permutation representation, avoiding enumeration until explicitly
 requested. The parity sign includes the conjugation of the coefficient
-in $P=(-2i)^M\prod_a\gamma_a$.
+in $`P=(-2i)^M\prod_a\gamma_a`$.
 
 ### Restoring fermionic signs
 
@@ -370,7 +370,7 @@ Begin with both parity blocks. Within each, diagonalize one Cartan matrix
 at a time, carrying forward a complete orthonormal basis of each degenerate
 eigenspace. The vectors in a block are stored as **rows of ket
 coefficients**. If $B$ and $K$ are the respective row arrays, the
-matrix of an operator $O$ is $B^* O K^T$. For $UK_{\mathrm{conj}}$ replace
+matrix of an operator $O$ is $`B^* O K^T`$. For $`UK_{\mathrm{conj}}`$ replace
 the right array by its conjugate. Confusing the transpose with an adjoint
 can go undetected in entirely real examples.
 
@@ -381,31 +381,31 @@ All possible raising operations annihilate exactly the highest vectors.
 Each independent vector gives one copy, not a new weight. With
 $\rho$ half the sum of positive roots, the Weyl dimension formula is
 
-$$
+```math
 \dim V_\lambda=\prod_{\alpha>0}
 \frac{(\lambda+\rho,\alpha)}{(\rho,\alpha)}.
-$$
+```
 
 For SU(2) this gives $2j+1$. For SU(3) it gives
-$(m_1+1)(m_2+1)(m_1+m_2+2)/2$.
+$`(m_1+1)(m_2+1)(m_1+m_2+2)/2`$.
 Weights are matched in the common numerical coordinates at tolerance
 $10^{-12}$; labels and dimensions must pass integrality checks.
 The sum of dimensions times multiplicities must be $D$.
 
 ### A consistent ladder within every copy
 
-For each simple SU(2) factor reconstruct an exact Cartan operator $J_z$
+For each simple SU(2) factor reconstruct an exact Cartan operator $`J_z`$
 from the numerical integer coroot labels $2m$ on the weight spaces.
-On the algebra, $\operatorname{ad}_{J_z}$ has eigenvalues $0,\pm1$.
-The projector onto $+1$ is $(\operatorname{ad}_{J_z}^2+\operatorname{ad}_{J_z})/2$.
+On the algebra, $`\operatorname{ad}_{J_z}`$ has eigenvalues $0,\pm1$.
+The projector onto $+1$ is $`(\operatorname{ad}_{J_z}^2+\operatorname{ad}_{J_z})/2`$.
 Apply it to a noncommuting generator,
-fix the ladder phase and normalize to $[J_+,J_-]=2J_z$.
+fix the ladder phase and normalize to $`[J_+,J_-]=2J_z`$.
 Act on the highest states with
 
-$$
+```math
 |j,m-1;\mu\rangle=
 \frac{J_-|j,m;\mu\rangle}{\sqrt{(j+m)(j-m+1)}}.
-$$
+```
 
 If $H$ is invariant, Schur's lemma makes it the identity on the
 representation times a matrix on the copy index $\mu$. Diagonalize
@@ -417,18 +417,18 @@ for their energy throughout each multiplet.
 
 ### Inverting the tensor expansion
 
-For fixed spins $j_k,j_b$ write
-$C^{Kq}_{m_bm_k}=\langle j_km_k;Kq|j_bm_b\rangle$. These matrices span the maps from
-ket to bra. Their squared trace norm is $(2j_b+1)/(2K+1)$: the sum over
-all $q,m_k,m_b$ is $2j_b+1$ by normalization, and rotation symmetry
+For fixed spins $`j_k,j_b`$ write
+$`C^{Kq}_{m_bm_k}=\langle j_km_k;Kq|j_bm_b\rangle`$. These matrices span the maps from
+ket to bra. Their squared trace norm is $`(2j_b+1)/(2K+1)`$: the sum over
+all $`q,m_k,m_b`$ is $`2j_b+1`$ by normalization, and rotation symmetry
 shares that sum equally among the $2K+1$ components. Thus for one
 factor the reduced coefficient is
 
-$$
+```math
 R^{Kq}_{\mu\nu}=\frac{2K+1}{2j_b+1}
 \sum_{m_b,m_k}(C^{Kq}_{m_bm_k})^*
 O_{m_b\mu,m_k\nu}.
-$$
+```
 
 For several factors use a product of the prefactors and coefficients.
 For a scalar $K=0$ between equal spins this simply averages the diagonal
@@ -441,35 +441,35 @@ projections add a factor set by the allowed ranks and components.
 
 ### Leakage out of a trial space
 
-Order the output rows of $-i[H,\cdot]$ so that the trial words appear
+Order the output rows of $`-i[H,\cdot]`$ so that the trial words appear
 first. Write its matrix on trial coefficients as $\binom{A}{C}$. At a
 known real $\omega$ solve the single rectangular problem
 
-$$
+```math
 \begin{pmatrix}iA-\omega\mathbf1\\ iC\end{pmatrix}v=0 .
-$$
+```
 
 Even when $A$ has an attractive spectrum, an eigenvector with $Cv\ne0$
 is not an eigenoperator. For example, on a spinless interacting dimer
-with $U n_1 n_2$ the commutator with $c_1^\dagger$ contains
-$U c_1^\dagger n_2$. Discarding the cubic Majorana part replaces
-$n_2$ by $1/2$ and invents a single line at the average of two addition
-energies. The actual creators contain $1-n_2$ or $n_2$.
+with $`U n_1 n_2`$ the commutator with $`c_1^\dagger`$ contains
+$`U c_1^\dagger n_2`$. Discarding the cubic Majorana part replaces
+$`n_2`$ by $1/2$ and invents a single line at the average of two addition
+energies. The actual creators contain $`1-n_2`$ or $`n_2`$.
 
 ### Discovering all frequencies at a cutoff
 
-Set $V_0=\ker C$ and $V_{r+1}=\{v\in V_r:Av\in V_r\}$. Every admissible
-eigenvector belongs to $V_0$ and by induction to every subsequent space.
+Set $`V_0=\ker C`$ and $`V_{r+1}=\{v\in V_r:Av\in V_r\}`$. Every admissible
+eigenvector belongs to $`V_0`$ and by induction to every subsequent space.
 Whenever the inclusion is strict, dimension falls. In at most $W$
 strict steps the invariant space stabilizes, possibly at zero. Its
 restriction contains all and only the candidates that never leak out.
 Within it the commutator is Hermitian in the word trace metric, so it
 has a complete eigenbasis over the complex numbers.
 
-In practice a row-reduced basis $R$ for $V_r$ provides coordinates by
-its pivot columns. Read the tentative action $A_r$ from the corresponding
-rows of $AR^T$ and null the residual $AR^T-R^T A_r$. This avoids
-constructing a complement. Finally diagonalize $iA_r$, resolve each
+In practice a row-reduced basis $R$ for $`V_r`$ provides coordinates by
+its pivot columns. Read the tentative action $`A_r`$ from the corresponding
+rows of $AR^T$ and null the residual $`AR^T-R^T A_r`$. This avoids
+constructing a complement. Finally diagonalize $`iA_r`$, resolve each
 frequency space by degree, and verify the full equations. The dense
 eigensystem can be cubic in the surviving dimension even before the
 cost of exact root representations. A fixed frequency bypasses this

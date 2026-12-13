@@ -7,13 +7,13 @@ The answer depends on the state of the sample as well as on the Hamiltonian.
 
 ## A unitary change of species
 
-Let $q_i=n_i-1$, $U=3$, $V=1$ and define
+Let $`q_i=n_i-1`$, $U=3$, $V=1$ and define
 
-$$
+```math
 H=\frac U2(q_1^2-q_2^2)
 +V\sum_{i=1}^2\sum_\sigma(d_{i\sigma}^\dagger f_{0\sigma}+\mathrm{H.c.})
 +H_{\mathrm{chain}}.
-$$
+```
 
 Use one site initially, then add a second with hopping 2. Interchange the
 dots on both spins, exchange particles and holes on the down spin, and
@@ -69,13 +69,13 @@ with zero site energies.
 
 Let $X$ implement this transformation and take a stationary density matrix
 $\rho$ with $X\rho X^\dagger=\rho$, for example the full Gibbs ensemble.
-For $\chi_{AB}^R(t)=-i\theta(t)\operatorname{Tr}\rho[A(t),B]$, inserting
+For $`\chi_{AB}^R(t)=-i\theta(t)\operatorname{Tr}\rho[A(t),B]`$, inserting
 $X^\dagger X$ and commuting $X$ through the propagator gives
 
-$$
+```math
 \chi^R_{S_1^z S_1^z}(\omega)=\chi^R_{I_2^z I_2^z}(\omega)
 =\tfrac14\chi^R_{n_2n_2}(\omega).
-$$
+```
 
 The same factor holds for the connected imaginary-time correlation.
 It is the square of the factor in $I^z$, independent of the bandwidth.
@@ -93,5 +93,5 @@ on the right is in the **other** parity sector.
 
 The checks independently conjugate the Hamiltonian and spin matrices,
 and compare parity characteristic polynomials. To probe imperfect tuning,
-add a field $hS_1^z$ and a gate $g(n_2-1)$: the two perturbations are
+add a field $`hS_1^z`$ and a gate $`g(n_2-1)`$: the two perturbations are
 exchanged if $h=2g$. A field alone breaks the interchange.

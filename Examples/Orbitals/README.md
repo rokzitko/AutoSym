@@ -19,17 +19,17 @@ hybridizations.
 For the [three-orbital models](https://doi.org/10.1103/PhysRevB.94.165140),
 the convention is
 
-$$
+```math
 H_d=\frac{U-3J}{2}(N_d-3)^2+x(N_d-3)-2J\mathbf S^2
     -\frac{\alpha J}{2}\mathbf L^2,\qquad
 x=\epsilon_0+\frac52(U-3J).
-$$
+```
 
 Use a real Cartesian basis $x,y,z$ for the three orbitals. For example
-$L_x=-i\sum_\sigma(d_{y\sigma}^\dagger d_{z\sigma}-\mathrm{H.c.})$,
-and cyclically for $L_y,L_z$. Here the subscript $x$ on $L_x$ labels
-an axis; the scalar $x$ in $H_d$ is instead the gate. The hybridization
-is $V\sum_{m,\sigma}(d_{m\sigma}^\dagger f_{m\sigma}+\mathrm{H.c.})$
+$`L_x=-i\sum_\sigma(d_{y\sigma}^\dagger d_{z\sigma}-\mathrm{H.c.})`$,
+and cyclically for $`L_y,L_z`$. Here the subscript $x$ on $`L_x`$ labels
+an axis; the scalar $x$ in $`H_d`$ is instead the gate. The hybridization
+is $`V\sum_{m,\sigma}(d_{m\sigma}^\dagger f_{m\sigma}+\mathrm{H.c.})`$
 to three identical zero-energy levels. In the first two rows below
 take generic nonzero Hund coupling away from special charge symmetries.
 
@@ -99,7 +99,7 @@ twoElectrons /@ {1,0}
     {{6,9}, {{-5/2,9},{3/2,6}}}} *)
 ```
 
-For these parameters the common charge term is $3/2$ at $N_d=2$.
+For these parameters the common charge term is $3/2$ at $`N_d=2`$.
 Subtract $2J S(S+1)+\alpha J L(L+1)/2$ to recover the displayed
 energies. In a measurement resolving spin-singlet final states, the
 orbital splitting at $\alpha=1$ is $3J$. A single-electron probe from
@@ -138,11 +138,11 @@ For Dworin–Narath it is just $-2J\mathbf S^2$. Every spin-singlet pair
 commutes with this operator. Given a symmetric complex $3\times3$ matrix
 $A$, consider
 
-$$
+```math
 P_A^\dagger=\sum_{m,n=1}^3 A_{mn}
 \left(d_{m\uparrow}^\dagger d_{n\downarrow}^\dagger
 -f_{m\uparrow}^\dagger f_{n\downarrow}^\dagger\right).
-$$
+```
 
 Symmetry of $A$ makes the pair a spin singlet. Equal real contact
 hoppings require the relative minus sign: the two contributions to a

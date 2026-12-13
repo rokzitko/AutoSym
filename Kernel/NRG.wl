@@ -39,11 +39,11 @@ orientIsospin[rows_, ends_, target_] := Module[{signs},
 
 (* exp(i Pi Sz) on fields and Cartesian local moments. Its square is
    fermion parity up to a fixed sign from the local spins. *)
-spinRotationQ[h_, data_] := Module[{a = data["Modes"], s = data["Moments"], phases, rules},
+spinRotationQ[h_, data_, phase_:1] := Module[{a = data["Modes"], s = data["Moments"], phases, rules},
   phases = Flatten[ConstantArray[{-I,I}, Length[data["Levels"]]]];
   rules = Thread[Join[a, conj /@ a, Flatten[s]] ->
     Join[phases a, -phases (conj /@ a), Flatten[{-1,-1,1} # & /@ s]]];
-  zeroQ[Expand[(h /. rules) - h]]
+  zeroQ[Expand[(h /. rules) - phase h]]
 ];
 
 Options[NRGSymmetry] = {"Chain" -> "Normal", "Polarized" -> False,

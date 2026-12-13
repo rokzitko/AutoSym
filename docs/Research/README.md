@@ -47,20 +47,20 @@ are different problems.
 At baseline record the dimension, rank, center and a few familiar
 commutators. Spin-independent normal hopping should preserve number and
 total spin. A singlet source should break number but not spin. A local
-transverse Zeeman field need not preserve laboratory $S_z$. A failed
+transverse Zeeman field need not preserve laboratory $`S_z`$. A failed
 control is more informative than a surprising classification. Resolve
 it before scanning gates.
 
 ### A control for a complex bond
 
 For two half-filled Hubbard orbitals connected by
-$t d_\sigma^\dagger f_\sigma+\mathrm{H.c.}$, summed over spin, start
-with $t>0$. The staggered pair $I_d^+-I_f^+$ commutes with the bond.
-Now replace $t$ by $|t|e^{i\theta}$. If this is the only link, the
+$`t d_\sigma^\dagger f_\sigma+\mathrm{H.c.}`$, summed over spin, start
+with $`t\gt 0`$. The staggered pair $`I_d^+-I_f^+`$ commutes with the bond.
+Now replace $t$ by $`|t|e^{i\theta}`$. If this is the only link, the
 phase can be removed by rephasing the fields. The dimension must
 therefore stay fixed, although the old pair will generally fail.
-For a candidate $I_d^++z I_f^+$ the mixed singlet coefficient is
-$t^*+zt$. The new generator has $z=-e^{-2i\theta}$. In particular,
+For a candidate $`I_d^++z I_f^+`$ the mixed singlet coefficient is
+$`t^*+zt`$. The new generator has $z=-e^{-2i\theta}$. In particular,
 purely imaginary hopping needs a **sum**, not a difference.
 
 This makes a useful test of two conventions at once. If the dimension
@@ -78,14 +78,14 @@ miss this error. On a loop one must also test the
 
 The kernel basis is chosen for elimination. A printed sum of imaginary
 currents, pair fields and charges can mix a familiar spin with a
-less familiar orbital symmetry. Form $G=\sum_i c_i G_i$ with real
+less familiar orbital symmetry. Form $`G=\sum_i c_i G_i`$ with real
 coefficients. The equations
 
-$$
+```math
 i[G,a_j]=\sum_k (A_{jk}a_k+B_{jk}a_k^\dagger)
-$$
+```
 
-are linear in $c_i$. Prescribe only the entries that have a physical
+are linear in $`c_i`$. Prescribe only the entries that have a physical
 meaning. To seek a purely bath generator, set the rows on the dot
 and their adjoints to zero. To seek a charge, impose $B=0$ and zero
 off-diagonal $A$. To identify the correct spin projection, prescribe
@@ -96,15 +96,15 @@ ambiguity, often an independent bath symmetry.
 In plane coordinates there is an efficient equivalent test. If the rows
 of $V$ are `Coefficients`, choose a set $J$ of columns whose planes
 touch a forbidden axis. The allowed combinations solve
-$(V_{:,J})^T c=0$. Reconstruct $c^T G$ and check its commutator
+$`(V_{:,J})^T c=0`$. Reconstruct $c^T G$ and check its commutator
 directly. A diagonal number operator normally has a scalar offset;
 subtract that offset before a traceless span comparison.
 
 ### Normalize by the representation
 
 For a candidate number operator, verify that a field of physical charge
-one has the desired commutator. For spin, test both $[J_z,J_+]=J_+$
-and $[J_+,J_-]=2J_z$; the first fixes the axis scale, the second the
+one has the desired commutator. For spin, test both $`[J_z,J_+]=J_+`$
+and $`[J_+,J_-]=2J_z`$; the first fixes the axis scale, the second the
 ladder magnitude. Neither fixes the ladder phase. Compare a specified
 matrix element with a known phase to export a Nambu tensor. The
 [multiplet example](../Methods/README.md#multiplets-and-reduced-matrix-elements)
@@ -119,9 +119,9 @@ abstract Lie types cannot settle this comparison.
 ### Case: equal dimensions, different actions
 
 At $3J=4U$ in the two-orbital Hund cluster, consider a joint orbital
-transfer on the dots and bath. The gates $x_1 n_1+x_2 n_2$ contribute
-a factor $x_1-x_2$ to its commutator. The corresponding interorbital
-pair creator sees $x_1+x_2$. Equal and opposite detunings thus select
+transfer on the dots and bath. The gates $`x_1 n_1+x_2 n_2`$ contribute
+a factor $`x_1-x_2`$ to its commutator. The corresponding interorbital
+pair creator sees $`x_1+x_2`$. Equal and opposite detunings thus select
 different generators from the enlarged algebra. At $U=3,J=4,V=1$ the
 quadratic dimension is seven for both $(1,1)$ and $(1,-1)$, falling
 to five for $(1,2)$. The [explicit tests](../../Tests/Orbitals.wlt)
@@ -133,9 +133,9 @@ For the same $U,J,V$ the generic algebra has five generators: total spin
 and two independent channel charges. Away from the origin its dimension
 increases to seven on
 
-$$
+```math
 x_1 x_2(x_1-x_2)(x_1+x_2)=0 .
-$$
+```
 
 On an axis the undetuned channel regains its staggered pair and adjoint.
 On the two diagonals the new operators instead transfer an electron
@@ -152,7 +152,7 @@ the anomalous one.
 ### From a point to a manifold
 
 The exchange in the [Hund scan](../Methods/README.md#finding-enhanced-symmetry)
-is $-J\mathbf S_1\cdot\mathbf S_2$. At $U=3$ the exceptional negative
+is $`-J\mathbf S_1\cdot\mathbf S_2`$. At $U=3$ the exceptional negative
 exchange is $-12$. This is a point on a slice, not yet a relation
 $J=-4U$. Vary $U$ independently, retain the hybridization, and compute
 the joint rank regions. Classify a representative of every line and
@@ -170,19 +170,19 @@ quadrature, individual equal-contact amplitudes are $V/\sqrt2$.
 
 ### First-order obstruction
 
-Put $H(t)=H_0+tH_1$ and seek $G(t)=G_0+tG_1+O(t^2)$. The first two tests
+Put $`H(t)=H_0+tH_1`$ and seek $`G(t)=G_0+tG_1+O(t^2)`$. The first two tests
 are
 
-$$
+```math
 [H_0,G_0]=0,\qquad [H_0,G_1]=-[H_1,G_0].
-$$
+```
 
 The right-hand side must lie in the range of the original constraint
-map in the chosen ansatz. A nonzero $[H_1,G_0]$ rules out the *fixed*
+map in the chosen ansatz. A nonzero $`[H_1,G_0]`$ rules out the *fixed*
 generator, but only failure of this linear solve obstructs a smooth
-continuation through $G_0$ at first order. Success proves no higher-order
+continuation through $`G_0`$ at first order. Success proves no higher-order
 statement. For an eigenoperator replace the left map by
-$\mathcal L_0-\omega_0$ and add $\omega_1 O_0$ to the right-hand side.
+$`\mathcal L_0-\omega_0`$ and add $`\omega_1 O_0`$ to the right-hand side.
 In a degenerate space the leading combination must be determined as
 part of the solve.
 
@@ -195,40 +195,40 @@ charge survives even though the old one fails.
 
 ### Resolved intensities
 
-Let $p_k=e^{-\beta E_k}/Z$, $\Delta_{bk}=E_b-E_k$ and
-$A_{bk}=\langle b|A|k\rangle$. For a probe that acts on the ket,
+Let $`p_k=e^{-\beta E_k}/Z`$, $`\Delta_{bk}=E_b-E_k`$ and
+$`A_{bk}=\langle b|A|k\rangle`$. For a probe that acts on the ket,
 the unsymmetrized transition density in a convention with unit-integral
 delta functions is
 
-$$
+```math
 S_{AB}(\omega)=\sum_{bk}p_k A_{bk}^*B_{bk}
 \delta(\omega-\Delta_{bk}).
-$$
+```
 
 Its integral is $\langle A^\dagger B\rangle$. The anticommutator
-spectrum replaces $p_k$ by $p_k+p_b$; the commutator uses $p_k-p_b$.
+spectrum replaces $`p_k`$ by $`p_k+p_b`$; the commutator uses $`p_k-p_b`$.
 A normalized electron has anticommutator weight one **per spin**.
 A degenerate transition has vanishing commutator weight but can
 contribute to a static isothermal susceptibility. With the convention
 of the solver guide the zero-frequency connected response of Hermitian
 $A$ is
 
-$$
+```math
 \begin{aligned}
 \chi_A={}&\sum_{\Delta_{bk}\ne0}
-\frac{p_k-p_b}{\Delta_{bk}}|A_{bk}|^2\\
-&+\beta\sum_{\Delta_{bk}=0}p_k|A_{bk}|^2-\beta\langle A\rangle^2 .
+\frac{p_k-p_b}{\Delta_{bk}}|A_{bk}|^2
+\\ &+\beta\sum_{\Delta_{bk}=0}p_k|A_{bk}|^2-\beta\langle A\rangle^2 .
 \end{aligned}
-$$
+```
 
-The limit follows from $p_b=p_ke^{-\beta\Delta_{bk}}$. Omitting the
+The limit follows from $`p_b=p_ke^{-\beta\Delta_{bk}}`$. Omitting the
 second term would predict zero susceptibility for a free conserved
 spin. For an unpolarized spin half it gives $\beta/4$.
 
 ### Degenerate perturbation theory
 
 At a crossing with projector $\Pi$, the first-order slopes for a
-parameter $g$ are the eigenvalues of $\Pi\partial_g H\Pi$ on its range.
+parameter $g$ are the eigenvalues of $`\Pi\partial_g H\Pi`$ on its range.
 Diagonal expectation values in arbitrary degenerate vectors can all be
 zero while the actual slopes are nonzero. A unitary symmetry valid along
 the entire path can remove the unwanted off-diagonal matrix elements.
@@ -237,13 +237,13 @@ preventing an avoided crossing away from it.
 
 For two branches choose the local matrix
 
-$$
+```math
 H_{\mathrm{eff}}=E_0\mathbf1+v(g-g_0)\sigma_z+\delta\sigma_x .
-$$
+```
 
-A conserved $\sigma_z$ forbids $\delta$; a symmetry-breaking perturbation
-opens a minimum gap $2|\delta|$. At $\delta=0$, a probe proportional to
-$\sigma_z$ distinguishes the states but cannot drive the transition.
+A conserved $`\sigma_z`$ forbids $\delta$; a symmetry-breaking perturbation
+opens a minimum gap $`2|\delta|`$. At $\delta=0$, a probe proportional to
+$`\sigma_z`$ distinguishes the states but cannot drive the transition.
 The [two-island example](../../Examples/TwoIslands/README.md) fixes
 both coefficients from a projected exchange model. In a Josephson device
 the equilibrium current of a branch has the factor $2e/\hbar$ times
@@ -266,18 +266,18 @@ cross spectrum generally gives the wrong sign of its imaginary part.
 
 ### A bondwise proof
 
-Suppose $G_C$ is a cluster symmetry and $H'=H_C+H_B+H_T$ attaches
-a bath. Seek $G'=G_C+G_B$ with $[H_B,G_B]=0$ and
-$[H_T,G_C+G_B]=0$. This ansatz suffices for many physical symmetries.
+Suppose $`G_C`$ is a cluster symmetry and $`H'=H_C+H_B+H_T`$ attaches
+a bath. Seek $`G'=G_C+G_B`$ with $`[H_B,G_B]=0`$ and
+$`[H_T,G_C+G_B]=0`$. This ansatz suffices for many physical symmetries.
 Its failure leaves open a generator mixing the cluster and bath.
 For a normal link $d^\dagger T f+\mathrm{H.c.}$ and number-preserving
-Hermitian single-particle generators $g_d,g_f$, the last condition is
+Hermitian single-particle generators $`g_d,g_f`$, the last condition is
 
-$$
+```math
 g_d T=Tg_f .
-$$
+```
 
-Taking the adjoint implies $[g_d,TT^\dagger]=0$. Thus distinct singular
+Taking the adjoint implies $`[g_d,TT^\dagger]=0`$. Thus distinct singular
 values of the contact matrix obstruct joint rotations mixing those
 directions. Equal singular values permit a candidate rotation, which
 must still commute with the separate Hamiltonians. For a common spin
@@ -285,10 +285,10 @@ rotation this test holds on every spin-independent link and by induction
 on the full chain.
 
 For a pair generator the link condition becomes
-$t_{ij}z_j+t_{ij}^*z_i=0$. Real nonzero bonds force sign alternation.
-For a chain with on-site energies $\epsilon_i(n_i-1)$ a pair on site
-$i$ acquires frequency $2\epsilon_i$. A zero-frequency isospin therefore
-requires vanishing $\epsilon_i$ on its support unless further
+$`t_{ij}z_j+t_{ij}^*z_i=0`$. Real nonzero bonds force sign alternation.
+For a chain with on-site energies $`\epsilon_i(n_i-1)`$ a pair on site
+$i$ acquires frequency $`2\epsilon_i`$. A zero-frequency isospin therefore
+requires vanishing $`\epsilon_i`$ on its support unless further
 commutators cancel it. A phase-fixed singlet source instead preserves
 physical spin. This is the reason to specify a chain class in
 `NRGSymmetry`.
@@ -303,43 +303,43 @@ entries have a factor $1/2$. Merely duplicating the old hoppings changes
 the model.
 
 In the spin-qubit calculation at $\phi=\pi/3,\Delta=2$ the ZBW linear
-mode occurs at $|W_S|=1$. The reflected pair with $\epsilon=1$ requires
-$|W_S|=2$ for the tested solution at the same frequency. At the original
+mode occurs at $`|W_S|=1`$. The reflected pair with $\epsilon=1$ requires
+$`|W_S|=2`$ for the tested solution at the same frequency. At the original
 coupling even the degree-one search fails. Tracking just the energy
 would obscure the changed interference condition. Two finite clusters
 do not establish the continuum condition.
 
-For a proposed linear bath field with components $u_{k\sigma},v_{k\sigma}$,
+For a proposed linear bath field with components $`u_{k\sigma},v_{k\sigma}`$,
 check three separate statements: the bath eigenvalue equation, vanishing
 hybridization into each interacting dot field, and a finite norm
-$\sum_{k\sigma}(|u_{k\sigma}|^2+|v_{k\sigma}|^2)$. In the continuum
+$`\sum_{k\sigma}(|u_{k\sigma}|^2+|v_{k\sigma}|^2)`$. In the continuum
 replace the sum by the actual spectral measure. A formal singular
 solution inside a continuum need not be a normalizable bound state.
 
 ### A normalization test that changes the conclusion
 
-For a noninteracting example take a single level of energy $\epsilon_d$
-with hopping $t_k d^\dagger f_k+\mathrm{H.c.}$ to orbitals of energy
-$\epsilon_k$. For a creator $u d^\dagger+\sum_k v_k f_k^\dagger$
+For a noninteracting example take a single level of energy $`\epsilon_d`$
+with hopping $`t_k d^\dagger f_k+\mathrm{H.c.}`$ to orbitals of energy
+$`\epsilon_k`$. For a creator $`u d^\dagger+\sum_k v_k f_k^\dagger`$
 at energy $E$ outside the bath spectrum, elimination gives
 
-$$
+```math
 v_k=\frac{t_k^*u}{E-\epsilon_k},\qquad
 E-\epsilon_d=\sum_k\frac{|t_k|^2}{E-\epsilon_k}.
-$$
+```
 
 It is the **second** power of the energy denominator that enters the
 normalization. In the continuum set
-$J(\epsilon)=\sum_k |t_k|^2\delta(\epsilon-\epsilon_k)$. Then
+$`J(\epsilon)=\sum_k |t_k|^2\delta(\epsilon-\epsilon_k)`$. Then
 
-$$
+```math
 |u|^2=\left[1+\int d\epsilon\,
 \frac{J(\epsilon)}{(E-\epsilon)^2}\right]^{-1}.
-$$
+```
 
-Suppose a candidate energy approaches the lower band edge $E_c$ from
-below, with $J(E_c+s)\propto s^r$ for small $s>0$. For $r>0$ the near-edge contribution to
-the energy equation is finite. For $0<r\le1$ the normalization integral
+Suppose a candidate energy approaches the lower band edge $`E_c`$ from
+below, with $`J(E_c+s)\propto s^r`$ for small $`s\gt 0`$. For $`r\gt 0`$ the near-edge contribution to
+the energy equation is finite. For $`0\lt r\le1`$ the normalization integral
 still diverges. A finite cluster can therefore have a sequence of
 well-defined eigenvalues approaching the edge with dot weight tending
 to zero. This argument assumes a nonzero dot component and an ordinary
@@ -361,7 +361,7 @@ consequence. For example:
   blocks, then its anticommutator or total spectral weight.
 - For a discrete operation check the transformed vacuum, two-particle
   exchange sign, parity action and square. For an antiunitary compare
-  $UH^*U^\dagger$ to $H$ using at least one complex hopping.
+  $`UH^*U^\dagger`$ to $H$ using at least one complex hopping.
 - For an enhanced algebra compare ranks on the manifold, just off it
   and at intersections. Pick a generator that should fail and calculate
   which independent term in its commutator reappears.
@@ -383,7 +383,7 @@ localized spins.
 
 When checking a degenerate eigenvalue numerically compare projectors
 or traces over the complete eigenspace. The quantity
-$\operatorname{Tr}(\Pi_b O\Pi_k O^\dagger)$ is a sum of nonnegative
+$`\operatorname{Tr}(\Pi_b O\Pi_k O^\dagger)`$ is a sum of nonnegative
 squared amplitudes independent of both basis choices. A single entry
 from an arbitrarily chosen eigenvector is not. For a claimed exact zero
 use a symbolic proof or exact algebraic test, reserving numerical
@@ -404,13 +404,13 @@ For example, the following is a testable statement of the
 one-bath-level Anderson model with $U=4$, $\Delta=2$, $V=5/6$ and a
 centered gate, the lowest spin doublet has signed splitting
 
-$$
+```math
 E_+-E_-=\frac{25}{26}h_d+\frac{1}{26}h_f+O(h^2),
 \qquad h=\max(|h_d|,|h_f|).
-$$
+```
 
 The labels are total spin projections $\pm1/2$ and the Zeeman term is
-$+h_d S_d^z+h_f S_f^z$. The fractions follow from a zero-field
+$`+h_d S_d^z+h_f S_f^z`$. The fractions follow from a zero-field
 eigenvector. The independent check is a uniform-field ladder, which
 requires the two slopes to sum to unity. This last identity alone
 cannot determine either fraction; resolving the local response used

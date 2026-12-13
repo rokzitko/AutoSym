@@ -7,19 +7,19 @@ can remain blocked when both original orbitals tunnel to the dot?
 
 ## A two-orbital Richardson grain
 
-Let $N_g=n_1+n_2$, $P^\dagger=\sum_i f_{i\uparrow}^\dagger f_{i\downarrow}^\dagger$
-and $q_d=n_d-1$. Use
+Let $`N_g=n_1+n_2`$, $`P^\dagger=\sum_i f_{i\uparrow}^\dagger f_{i\downarrow}^\dagger`$
+and $`q_d=n_d-1`$. Use
 
-$$
+```math
 \begin{aligned}
 H_b &=\tfrac52 q_d^2+\tfrac13 q_d+
-\sum_{i,\sigma}(d_\sigma^\dagger f_{i\sigma}+\mathrm{H.c.}),\\
-H &= H_b-P^\dagger P+2(N_g-2)^2.
+\sum_{i,\sigma}(d_\sigma^\dagger f_{i\sigma}+\mathrm{H.c.}),
+\\ H &= H_b-P^\dagger P+2(N_g-2)^2.
 \end{aligned}
-$$
+```
 
 The attraction includes the diagonal pair terms. First lift the degeneracy
-by adding $n_1-n_2$. In a separate comparison replace both the attraction
+by adding $`n_1-n_2`$. In a separate comparison replace both the attraction
 and charging energy by a phase-fixed source $-P^\dagger-P$. This comparison
 tests symmetry; the two pairing strengths have not been matched by a gap
 equation.
@@ -61,18 +61,18 @@ show["{dim, total N, blocked, odd N}", table];
 
 In the isolated reduced pairing Hamiltonian, a singly occupied level can
 neither emit nor accept a pair. Its projector is
-$B_i=n_i(2-n_i)$. Contact tunneling spoils that argument in the original
+$`B_i=n_i(2-n_i)`$. Contact tunneling spoils that argument in the original
 basis. Rotate both spins by the same real orthogonal matrix to form
-$b=(f_1+f_2)/\sqrt2$ and $a=(f_1-f_2)/\sqrt2$. The pair sum is invariant
+$`b=(f_1+f_2)/\sqrt2`$ and $`a=(f_1-f_2)/\sqrt2`$. The pair sum is invariant
 because the two orbital matrices contract to the identity:
 
-$$
+```math
 P^\dagger=b_\uparrow^\dagger b_\downarrow^\dagger+
 a_\uparrow^\dagger a_\downarrow^\dagger .
-$$
+```
 
 Only $b$ tunnels. The dark orbital $a$ exchanges pairs and hence has
-no sharp number in general. Its projector $B_a$ survives, as does its
+no sharp number in general. Its projector $`B_a`$ survives, as does its
 spin. In the flat number-conserving problem there are separate spin
 rotations on $a$ and on the rest, plus total charge. For the phase-fixed
 model total charge is lost but the decoupled paired orbital has a
@@ -81,10 +81,10 @@ seven. The equal counts conceal different operators.
 
 ## A spectroscopic distinction
 
-The exchange of the original orbitals is $1-2B_a$. A dot electron preserves
+The exchange of the original orbitals is $`1-2B_a`$. A dot electron preserves
 this label, so it cannot change the blocked sector. A probe on only one
 original grain orbital contains a dark component and can do so. The
-perturbation $n_1-n_2$ becomes a bright–dark hopping, releasing this
+perturbation $`n_1-n_2`$ becomes a bright–dark hopping, releasing this
 restriction while preserving total number. Separately, the mean-field
 source can connect different even total charges.
 

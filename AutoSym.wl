@@ -41,6 +41,8 @@ NRGSeed::usage =
   "NRGSeed[match] builds the exact initial energy multiplets and reduced chain-end fermion blocks for a purely fermionic NRGSymmetry result. \"MaxModes\" defaults to 8.";
 ExportNRGData::usage =
   "ExportNRGData[file, seed, tables] writes NRG Ljubljana version-9 data for an NRGSeed ending at site zero. Each column of \"Xi\" (required), \"Zeta\" and \"Delta\" adds one Wilson site per channel. Match \"Lambda\", \"z\", \"Discretization\" and \"BandRescale\" to param. Supply named exact SNEG operators in associations: \"Scalars\" for Hermitian invariants, \"Doublets\" for fermionic fields (highest SU(2) components) and \"Triplets\" for spin vectors (m=0 for ISO, ISO2, QS or SPSU2, transverse for ISOSZ, QSZ, SPU1, QSZ4 or SPZ4). Spin vectors must be isospin singlets when isospin SU(2) is used.";
+ExportNRGModel::usage =
+  "ExportNRGModel[dir, H, levels, ends] writes model.m, param, customoperators.m and modeloperators.m for a literal site-zero cluster and a flat Wilson bath. Supply real \"Parameters\" or \"HybridizationWidths\" as associations, \"Pairing\" on added sites, and named \"Observables\" or Automatic. By default include an independent full-Fock Nmax=1 validation package.";
 
 Begin["`Private`"];
 
@@ -53,6 +55,8 @@ Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "Weights.wl"}]];
 Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "Multiplets.wl"}]];
 Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "NRG.wl"}]];
 Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "NRGData.wl"}]];
+Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "NRGModel.wl"}]];
+Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "NRGReference.wl"}]];
 
 End[];
 EndPackage[];

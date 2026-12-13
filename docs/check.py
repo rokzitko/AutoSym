@@ -1,5 +1,6 @@
 """Reproduce the README sessions and the checked script excerpts."""
 import argparse
+from collections import Counter
 import json
 import os
 from pathlib import Path
@@ -73,7 +74,7 @@ def session(page, solver):
         raise ValueError(page)
     nrg = page.parent.name == "NRG"
     if nrg and not solver:
-        blocks = blocks[:2]  # construct and inspect the ISO seed
+        blocks = blocks[:5]  # ISO seed and source-level handoffs
     code = "\n".join(blocks)
     # A standalone output comment follows its expression; continuation
     # lines are indented. Preserve the order of top-level input expressions.
@@ -85,6 +86,8 @@ def session(page, solver):
         exe = json.dumps(os.environ.get("NRG_EXECUTABLE", "nrg"))
         code = code.replace('RunProcess[{"nrg"}', 'RunProcess[{' + exe + '}')
         code += '\nScan[DeleteDirectory[#, DeleteContents -> True] &, {run, specRun}];\n'
+    if nrg:
+        code += '\nScan[DeleteDirectory[#, DeleteContents -> True] &, {calculation, fieldRun, mixedRun}];\n'
     kernel('''
 verifyOutput[got_, expected_] := If[!TrueQ[got === expected ||
   If[FreeQ[expected, _Real], Simplify[got == expected],
@@ -93,15 +96,35 @@ verifyOutput[got_, expected_] := If[!TrueQ[got === expected ||
 ''' + code)
 
 
+def check_math(page, text, formulas):
+    # Pandoc accepts TeX that GitHub first processes as Markdown. In particular
+    # \{ and \, lose their backslashes, and pairs of _ or * can become emphasis.
+    protected = Counter(re.findall(r"\$`([^`\n]+)`\$", text))
+    for mode, tex in formulas:
+        if mode["t"] == "DisplayMath":
+            if f"```math\n{tex}\n```" not in text:
+                raise ValueError(f"{page}: use a math fence for {tex.strip()}")
+            if re.search(r"\\\\[ \t]*$", tex, re.M):
+                raise ValueError(f"{page}: move the row break to the next line in {tex}")
+        elif re.search(r"[<>&\n]", tex):
+            raise ValueError(f"{page}: use one line and \\lt or \\gt for inline math: {tex}")
+        elif re.search(r"[\[\]_*|]|\\[^a-zA-Z]", tex) or f"-${tex}$" in text:
+            protected[tex] -= 1
+            if protected[tex] < 0:
+                raise ValueError(f"{page}: protect inline math as $`{tex}`$")
+
+
 def markdown():
     pages = sorted(ROOT.glob("**/README.md"))
     headings = {}
     links = []
+    count = 0
     for page in pages:
         text = page.read_text()
         tree = json.loads(subprocess.check_output(
-            ["pandoc", "-f", "gfm+tex_math_dollars", "-t", "json", page]))
+            ["pandoc", "-f", "gfm+tex_math_dollars+tex_math_gfm", "-t", "json", page]))
         headings[page] = set()
+        formulas = []
 
         def walk(node):
             if isinstance(node, dict):
@@ -110,6 +133,8 @@ def markdown():
                     headings[page].add(node["c"][1][0])
                 if kind in ("Link", "Image"):
                     links.append((page, node["c"][-1][0]))
+                if kind == "Math":
+                    formulas.append(node["c"])
                 if kind == "Str" and "$" in node["c"]:
                     raise ValueError(f"Unparsed math at {page}: {node['c']}")
                 walk(node.get("c"))
@@ -118,6 +143,8 @@ def markdown():
                     walk(item)
 
         walk(tree["blocks"])
+        check_math(page, text, formulas)
+        count += len(formulas)
         if text.count("```") % 2 or text.count("$$") % 2:
             raise ValueError(f"Unbalanced fences in {page}")
     for page, dest in links:
@@ -131,7 +158,7 @@ def markdown():
     missing = {n.lower() for n in public} - headings[ROOT / "docs/Reference/README.md"]
     if missing:
         raise ValueError(f"No reference entries for {missing}")
-    print(f"{len(pages)} Markdown pages, {len(links)} links, {len(public)} public functions")
+    print(f"{len(pages)} Markdown pages, {count} formulas, {len(links)} links, {len(public)} public functions")
 
 
 if __name__ == "__main__":

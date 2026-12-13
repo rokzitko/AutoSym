@@ -15,11 +15,11 @@ snegrealconstants[u, x];
 
 ## What rotates on one orbital?
 
-The convention $H_d=U(n_d-1)^2/2+x(n_d-1)$ assigns the energies
+The convention $`H_d=U(n_d-1)^2/2+x(n_d-1)`$ assigns the energies
 $U/2-x,0,0,U/2+x$ in the order empty, up, down, double. Thus $x$ is
-$\epsilon_d+U/2$; a gate-independent comparison of excitation energies
+$`\epsilon_d+U/2`$; a gate-independent comparison of excitation energies
 is insensitive to the additive constant. Spin acts on the two singly
-occupied states. The pair creator $I_+=d^\dagger_\uparrow d^\dagger_\downarrow$
+occupied states. The pair creator $`I_+=d^\dagger_\uparrow d^\dagger_\downarrow`$
 connects the other two. It is an integral only at $x=0$.
 
 ```wl
@@ -46,7 +46,7 @@ ha = AndersonZBW[d[], f[], 3, 1, 1, 2];
 
 ## Recovering spin in a particle-hole frame
 
-Change just the bath up field to $f_\uparrow^\dagger\mapsto i f_\uparrow$
+Change just the bath up field to $`f_\uparrow^\dagger\mapsto i f_\uparrow`$
 and its adjoint accordingly. This preserves the canonical anticommutators.
 The up hopping becomes anomalous. The old charge and spin generators must
 be transformed with the Hamiltonian. For example, the up contribution
@@ -69,10 +69,10 @@ is the spin used by a Wilson-chain solver.
 
 For $K$ spinful bath levels the ZBW exchange model is
 
-$$
+```math
 H_K=\sum_{\ell=1}^{K}J_\ell\,\mathbf S\cdot\mathbf s_\ell,\qquad
 \mathbf s_\ell=\tfrac12 f_\ell^\dagger\boldsymbol{\sigma} f_\ell.
-$$
+```
 
 Each local pair is a spin singlet. For $K=2$ and unequal nonzero couplings the two
 channel isospins and common spin generate three commuting spin algebras.
@@ -99,10 +99,10 @@ overscreening; that requires an analysis of the continuum flow.
 
 ## Four equivalent flavors
 
-For two dot levels, let $Q=n_1+n_2-2$. The SU(4) model has
-$H_d=UQ^2/2+xQ$ and four equal flavor-diagonal hoppings to matching
+For two dot levels, let $`Q=n_1+n_2-2`$. The SU(4) model has
+$`H_d=UQ^2/2+xQ`$ and four equal flavor-diagonal hoppings to matching
 bath modes. Simultaneous rotations of dots and bath leave the scalar
-contraction $\sum_a d_a^\dagger f_a$ invariant. The traceless rotations
+contraction $`\sum_a d_a^\dagger f_a`$ invariant. The traceless rotations
 give 15 generators, plus total charge. In the two-electron atomic sector
 the allowed pairs are antisymmetric, giving $\binom42=6$ states.
 

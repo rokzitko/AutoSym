@@ -54,7 +54,7 @@ ConservedQ[h0, isospinplus[d[]] - isospinplus[f[]]]
 (* True *)
 ```
 
-Here $x=\epsilon_d+U/2$. For generic nonzero $U,V$, the impurity and bath
+Here $`x=\epsilon_d+U/2`$. For generic nonzero $U,V$, the impurity and bath
 spins rotate together. At $x=0$ the charge generator belongs to a second
 $\mathfrak{su}(2)$; its raising operator creates a pair on the impurity **minus**
 a pair on the bath level. `ConservedQ` evaluates the full SNEG commutator and
@@ -103,6 +103,7 @@ free orbital from `levels` would instead remove its rotations entirely.
 | Is a spectral line protected? | [Linear and cubic eigenoperators](Examples/AssistedHopping/README.md) |
 | How do I construct multiplets and operator matrices? | [Selection rules and reduced elements](docs/Methods/README.md#many-body-states-and-selection-rules) |
 | Which symmetries extend to a Wilson chain? | [NRG Ljubljana, spectra and susceptibilities](docs/NRG/README.md) |
+| How do I turn a cluster into an NRG calculation? | [Generate a model and validate the first shell](docs/NRG/README.md#generating-a-calculation-directory) |
 | How do I test a candidate discovery? | [Research workflow](docs/Research/README.md) |
 | Can I extract a measurable prediction from an unfamiliar kernel? | [Worked spectral-moment calculation](docs/Laboratory/README.md) |
 
@@ -134,6 +135,17 @@ gauges, mixed correlators and anomalous propagators.
 
 ```sh
 math -noinit -noprompt -script Tests/NRGSolver.wl
+```
+
+The [source-level regression suite](Tests/NRGHandoff.wl) generates 18
+calculation directories and runs each through both `nrginit++` and
+`nrginit`, followed by `nrg`. It uses Python 3 (standard library). Set
+`NRGINITPP_EXECUTABLE`, `NRGINIT_EXECUTABLE` and `NRG_EXECUTABLE` to
+override the executables on `PATH`. To keep the inputs and independent
+references for reuse, set `AUTOSYM_NRG_FIXTURES` to a new directory.
+
+```sh
+math -noinit -noprompt -script Tests/NRGHandoff.wl
 ```
 
 `Examples/Models.wl` supplies the atom, normal and superconducting Anderson

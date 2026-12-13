@@ -9,20 +9,20 @@ which level crossing is protected.
 ## A controlled sector of a paired model
 
 Represent each island by one spinful level with a singlet pair field.
-Use $q_i=n_i-1$, $P_i^\dagger=f_{i\uparrow}^\dagger f_{i\downarrow}^\dagger$
+Use $`q_i=n_i-1`$, $`P_i^\dagger=f_{i\uparrow}^\dagger f_{i\downarrow}^\dagger`$
 and dot spin $\mathbf S$. Energies are in units of the mean dot exchange:
 
-$$
+```math
 \begin{aligned}
 H_0&=5q_d^2+q_d/3+
-\sum_{i=L,R}\left[3q_i^2+q_i/5-(P_i^\dagger+P_i)/2\right],\\
-H&=H_0+(1+x)\mathbf S\cdot\mathbf s_L
+\sum_{i=L,R}\left[3q_i^2+q_i/5-(P_i^\dagger+P_i)/2\right],
+\\ H&=H_0+(1+x)\mathbf S\cdot\mathbf s_L
 +(1-x)\mathbf S\cdot\mathbf s_R+j\mathbf s_L\cdot\mathbf s_R.
 \end{aligned}
-$$
+```
 
 Local parities are exact. Work in the three singly occupied levels,
-where $H_0=0$ and the pair fields are blocked. The charging penalties
+where $`H_0=0`$ and the pair fields are blocked. The charging penalties
 place this sector low at the parameters tested. This is an exchange
 model of already formed moments; it does not calculate the binding
 threshold of a quasiparticle in a microscopic grain.
@@ -92,17 +92,17 @@ does not establish a two-channel non-Fermi-liquid fixed point.
 
 The code selects $F=1/2,M=1/2$ by a null space. In this sector the two
 doublets have opposite mirror eigenvalues. The imbalance couples them
-by $x\mathbf S\cdot(\mathbf s_L-\mathbf s_R)$, which is mirror odd.
+by $`x\mathbf S\cdot(\mathbf s_L-\mathbf s_R)`$, which is mirror odd.
 In the mirror basis its diagonal vanishes and its off-diagonal magnitude
-is $\sqrt3|x|/2$. The splitting is
+is $`\sqrt3|x|/2`$. The splitting is
 
-$$
+```math
 \Delta E=\sqrt{(j-1)^2+3x^2}.
-$$
+```
 
 At symmetry a common modulation of the exchanges cannot excite the
 other doublet; an antisymmetric drive can. At the crossing even a small
-static imbalance opens a gap linear in $|x|$. The script checks the
+static imbalance opens a gap linear in $`|x|`$. The script checks the
 fourfold crossing on all 64 states and the ground energy at $j=1/2$.
 One extension is to allow symmetric charge transfer to the dot. Local
 parities will then fail; the total mirror still separates levels, but the

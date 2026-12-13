@@ -121,7 +121,7 @@ def chapter(name, source, split=False, figures=()):
                 f"## Calculation\n\n`Examples/{name}/{name}.wl`\n\n```wl\n", md, flags=re.S)
     md = md.replace("```text\n", "AUTORESULT\n\n```text\n")
     tex = subprocess.check_output(
-        ["pandoc", "-f", "gfm+tex_math_dollars", "-t", "latex", "--wrap=none",
+        ["pandoc", "-f", "gfm+tex_math_dollars+tex_math_gfm", "-t", "latex", "--wrap=none",
          "--top-level-division=chapter", "--syntax-highlighting=none"],
         text=True, input=md)
     tex = re.sub(r" AUTOCITE(\w+)END", r"~\\cite{\1}", tex)

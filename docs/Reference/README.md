@@ -46,10 +46,10 @@ In addition to `Levels`, `Modes`, `Spins`, the result has `Planes` (axis
 pairs), `Dimension`, `Coefficients` (one row in plane order per generator)
 and `Generators` (the corresponding SNEG polynomials). Axis pairs of
 mode $j$ are $2j-1,2j$; each subsequent spin triple uses local planes
-12, 13, 23 representing $-S_z,S_y,-S_x$. There are $M(2M-1)+3s$ columns
+12, 13, 23 representing $`-S_z,S_y,-S_x`$. There are $M(2M-1)+3s$ columns
 for $s$ local moments.
 
-Classification adds `StructureConstants` with $[G_i,G_j]=i f_{ij}{}^kG_k$,
+Classification adds `StructureConstants` with $`[G_i,G_j]=i f_{ij}{}^kG_k`$,
 `Center`, `Rank`, `CartanGenerators` and `LieAlgebra`. A successful
 classification also gives `SimpleFactors` (each with `Type`, `Algebra`,
 `Rank`, `Dimension`, `RootIndices`) and `CartanMatrix`. For a non-Abelian
@@ -119,7 +119,7 @@ integrals, not the identity.
 
 `FindEigenoperators[h, levels, d]` defaults to `d=2`,
 `"Parity" -> All`, `"MaxWords" -> 1024`, `"Frequency" -> All`.
-`Frequencies` gives $\omega$ in $[H,O]=\omega O$ in operator order;
+`Frequencies` gives $\omega$ in $`[H,O]=\omega O`$ in operator order;
 coefficients can be complex. Specify an exact real scalar, including
 zero, for a single linear solve. `All` closes the trial space against
 leakage and diagonalizes the restriction. An invalid frequency or
@@ -186,7 +186,7 @@ one matrix entry per state; the number of states still grows as $2^M$.
 `SymmetryProduct[a,b]` applies `b` first. The lifts must have identical
 modes and Fock order. No options. It returns a lift with its actual
 composition phase relative to the canonical lift. The extra
-`CommutationByParity` gives the scalar in $AB=\zeta_p BA$ on each
+`CommutationByParity` gives the scalar in $`AB=\zeta_p BA`$ on each
 input parity or `Missing["NotScalar"]`. The first operand conjugates the
 second matrix when antilinear. Composition uses sparse Fock matrices.
 Calling the field action alone loses the lift phase.
@@ -312,7 +312,7 @@ polarization and pairing conventions.
 
 `"Lambda" -> 2`, `"z" -> 1`, `"Discretization" -> "Z"` (or `"C"`,
 `"Y"`) and `"BandRescale" -> 1` must match the solver. Require
-$\Lambda>1$, $0<z\le1$ and positive bandwidth scale.
+$`\Lambda\gt 1`$, $`0\lt z\le1`$ and positive bandwidth scale.
 `"Scalars" -> <||>`, `"Doublets" -> <||>` and `"Triplets" -> <||>` take
 named operators with distinct ASCII identifiers. Invalid seed shapes,
 tables, scaling, tensor ranks, transfers, names or unrepresentable
@@ -320,3 +320,59 @@ double-precision values can prevent export. Operator projections use
 the exact basis before conversion. The file includes zero blocks for
 allowed pairs and can grow quadratically with the number of states.
 The call neither creates `param` nor starts the solver.
+
+### ExportNRGModel
+
+`ExportNRGModel[dir, h, levels, ends]` takes a new or empty directory
+and a purely fermionic cluster in the `NRGSymmetry` convention. It
+writes `model.m`, `param`, operator definitions, a `README.md` and by
+default a `validation` directory. The result gives `Directory`,
+`SymmetryType`, `CompatibleTypes` (Hamiltonian and bath), `RejectedTypes`
+(operator constraints), `Orbitals`, `Operators`, `Requests` and the
+Boolean `Validation`. See the [worked export](../NRG/README.md#generating-a-calculation-directory).
+
+- `"Initializer" -> "Both"` writes `customoperators.m` and
+  `modeloperators.m`. `"Native"` writes only the latter; `"Legacy"` only
+  the former. Native support requires one to four channels, at most
+  two impurity orbitals and at most four seed levels. Legacy allows up
+  to five channels and five impurity orbitals. Use an NRG build that
+  includes the chosen symmetry.
+- `"Bath" -> "Flat"` uses `tri=old`, `discretization=Z` and $z=1$.
+  `"Lambda" -> 2` and `"BandRescale" -> 1` specify the discretization
+  ratio and positive half-bandwidth $D$. `"Pairing" -> 0` accepts one
+  numerical amplitude or one per channel for the sites beyond zero.
+  The input cluster includes its own pairing and couplings.
+- `"Parameters" -> <||>` binds declared real scalar symbols to numeric
+  values in `[extra]`. `"HybridizationWidths" -> <||>` instead binds
+  amplitude symbols to $`\sqrt{2D\Gamma/\pi}`$ for nonnegative widths.
+  Use distinct ASCII alphanumeric symbols starting with a letter.
+  Each must occur in the Hamiltonian or an observable. All coefficients
+  must be finite at the supplied values, even with validation disabled.
+  Their keys acquire `as` and `asGamma` prefixes respectively. Supported
+  scalar expressions include arithmetic, integer powers, square roots,
+  exponentials, sines, cosines and complex phases.
+- `"SymmetryType" -> Automatic` selects the first compatible reduction
+  that represents the requested observables. `"Observables" -> Automatic`
+  requests local electron, charge, charge fluctuation and longitudinal
+  spin responses, plus anomalous propagation for paired systems. For
+  an explicitly selected isospin type it omits occupation; for `ISO`
+  and `ISO2` it also omits spin. An association maps names to levels,
+  pairs of odd spinor components or Hermitian even SNEG polynomials.
+  Use the naming rules of `ExportNRGData`. Names acquire the `as` prefix.
+  Unsupported tensors, wrong transfers and incompatible pairs fail.
+- `"Correlators" -> Automatic` takes autocorrelators of the supplied
+  operators. For the automatic anomalous vertex it pairs the electron
+  with its hole partner instead. An explicit list of name pairs uses
+  the input names; `{}` requests no spectra. An empty operator
+  association selects the Hamiltonian alone.
+- `"Nmax" -> 40`, `"Keep" -> 1000` and `"Temperature" -> 1/4` control
+  the run. Use positive integers for the first two and a positive
+  temperature. The star mesh uses the largest of 80, $`2N_{\max}`$ and
+  $`\lceil36/\log\Lambda\rceil`$, bounded by 998.
+- `"Validation" -> True` adds a separate untruncated `Nmax=1` parameter
+  file, a numerical occupation-space reference, its regeneration
+  script and a Python validator. `"MaxModes" -> 12` limits the number
+  of spin orbitals **after** adding a complete shell. The reference
+  uses machine precision and diagonalizes each projection sector
+  separately. Set `"Validation" -> False` to export just the calculation.
+  The exporter itself does not run either initializer or the solver.

@@ -9,15 +9,15 @@ can hide the elementary excitations.
 
 Take a zero-energy bath orbital and unit bare hopping:
 
-$$
+```math
 H(x)=\frac U2(n_d-1)^2+
 \sum_\sigma(1-x n_{d\bar\sigma})
 (d_\sigma^\dagger f_\sigma+f_\sigma^\dagger d_\sigma).
-$$
+```
 
 The paths $0\leftrightarrow1$ and $1\leftrightarrow2$ on the dot have
 amplitudes $1$ and $1-x$. Start with the quartic projector
-$D=n_{d\uparrow}n_{d\downarrow}$. With a level spacing chosen so that
+$`D=n_{d\uparrow}n_{d\downarrow}`$. With a level spacing chosen so that
 the free bonding energies are $\pm1$, ask for a field at frequency $+1$.
 
 <!-- calculation -->
@@ -60,7 +60,7 @@ Linear, up to cubic at +1: {0, 4}
 
 ## A fixed point and two equivalent Hamiltonians
 
-Only the second path changes $D$, so $[H(x),D]=(1-x)[H(0),D]$.
+Only the second path changes $D$, so $`[H(x),D]=(1-x)[H(0),D]`$.
 At $x=1$ the doubly occupied dot forms a dynamically disconnected sector.
 The script subtracts the normalized trace $1/4$ from $D$ and checks by
 matrix rank that it lies in the discovered even space through degree four.
@@ -69,10 +69,10 @@ Counting integrals alone would not identify this projector.
 The Hermitian involution $R=1-2D$ changes only the sign of the doubly
 occupied dot state. Its exact action is
 
-$$
+```math
 R d_\sigma R=(1-2 n_{d\bar\sigma})d_\sigma,\qquad
 R H(x) R=H(2-x).
-$$
+```
 
 It commutes with the bath and all dot densities. Consequently the
 equilibrium charge and spin spectra agree at reflected couplings if the
@@ -85,16 +85,16 @@ to linear transformations of fields cannot generate $R$ this way.
 For $U=0,x=0$ the symmetric creator has energy $+1$. Conjugate it by $R$
 to obtain at $x=2$
 
-$$
+```math
 p_\uparrow^\dagger=
 \frac{(1-2n_{d\downarrow})d_\uparrow^\dagger+f_\uparrow^\dagger}{\sqrt2}.
-$$
+```
 
 The script tests the unnormalized numerator, whose anticommutator with
 its adjoint is 2. At $+1$ the four independent fields are the creators
 of the positive orbital and annihilators of the negative orbital for
 both spins, all transformed by $R$. None is purely linear. A normalized
-$p_\uparrow$ has a unit-weight line at $+1$. This free-point result
+$`p_\uparrow`$ has a unit-weight line at $+1$. This free-point result
 does not assume a sharp ladder at nonzero $U$.
 
 **Extension.** Add a second real bath hopping and a gate. The reflection

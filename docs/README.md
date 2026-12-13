@@ -17,7 +17,7 @@ studies, research workflows, bibliography and indexed reference.
 | [Examples](../Examples/README.md) | Executable investigations, original model catalog and tests |
 | [Research workflow](Research/README.md) | Generator identification, counterexamples, continuum extensions and response functions |
 | [Discovery session](Laboratory/README.md) | Extract a physical charge from a kernel, derive a spectral moment and test a perturbation |
-| [NRG Ljubljana](NRG/README.md) | Chain assumptions, subgroup choice, seed, export, spectra and susceptibility |
+| [NRG Ljubljana](NRG/README.md) | Generate model files, validate the first shell, export reduced matrices and calculate response functions |
 | [Function reference](Reference/README.md) | All public calls, fields, option defaults and failure conditions |
 | [Reproduction](manual/README.md) | Checking calculations and building the PDF |
 

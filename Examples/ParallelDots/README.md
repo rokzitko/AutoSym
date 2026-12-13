@@ -8,13 +8,13 @@ lets the interdot repulsion compete with the on-site interaction.
 
 ## A continuous charge or a reflection?
 
-Write $q_i=n_i-1$, $b_\sigma=(d_{1\sigma}+d_{2\sigma})/\sqrt2$ and
-$a_\sigma=(d_{1\sigma}-d_{2\sigma})/\sqrt2$. For a single zero-energy contact $f$,
+Write $`q_i=n_i-1`$, $`b_\sigma=(d_{1\sigma}+d_{2\sigma})/\sqrt2`$ and
+$`a_\sigma=(d_{1\sigma}-d_{2\sigma})/\sqrt2`$. For a single zero-energy contact $f$,
 
-$$
+```math
 H=\sum_{i=1}^2\left(\frac U2 q_i^2+\delta q_i\right)+Wq_1q_2
 +\sqrt2 V\sum_\sigma(b_\sigma^\dagger f_\sigma+\mathrm{H.c.}).
-$$
+```
 
 Take $U=4$, $\delta=2/3$, $V=1$ in a common energy unit. The nonzero
 gate avoids an additional particle-hole symmetry. Scan the **quadratic**
@@ -56,29 +56,29 @@ Enhanced {W, dim}: {{4, 8}}
 
 ## Reading the result
 
-In the script `odd` denotes $N_a$, whose possible values are 0, 1 and 2.
+In the script `odd` denotes $`N_a`$, whose possible values are 0, 1 and 2.
 Interpolation on these three integers gives
-$P_a=(-1)^{N_a}=1-4N_a+2N_a^2$. The reflection interchanges the dots,
+$`P_a=(-1)^{N_a}=1-4N_a+2N_a^2`$. The reflection interchanges the dots,
 so every term contains an even number of dark fields. In contrast,
 the interaction can move a *pair* between orbitals:
 
-$$
+```math
 \begin{aligned}
 \frac U2(q_1^2+q_2^2)+Wq_1q_2
-&=\frac{U+W}{4}(N_a+N_b-2)^2+\frac{U-W}{4}X^2,\\
-X&=\sum_\sigma(b_\sigma^\dagger a_\sigma+a_\sigma^\dagger b_\sigma).
+&=\frac{U+W}{4}(N_a+N_b-2)^2+\frac{U-W}{4}X^2,
+\\ X&=\sum_\sigma(b_\sigma^\dagger a_\sigma+a_\sigma^\dagger b_\sigma).
 \end{aligned}
-$$
+```
 
-The pair-transfer amplitude between $a$ and $b$ has magnitude $|U-W|/2$.
+The pair-transfer amplitude between $a$ and $b$ has magnitude $`|U-W|/2`$.
 At $W=U$, spin and charge rotate separately on $a$ and on $b,f$:
 $4+4$ generators. Density coupling still shifts addition energies, so
 $a$ is not free. Doubling the second hopping breaks the original mirror.
 
-**Spectroscopy.** A symmetric contact field $b_\sigma$ has zero matrix
-elements between opposite $P_a$ sectors; an antisymmetric field has zero
+**Spectroscopy.** A symmetric contact field $`b_\sigma`$ has zero matrix
+elements between opposite $`P_a`$ sectors; an antisymmetric field has zero
 matrix elements within a sector. At $W=U$ the former must also preserve
-$N_a$. Thus a forbidden single-electron transition does not by itself
+$`N_a`$. Thus a forbidden single-electron transition does not by itself
 prove that a pair cannot tunnel.
 
 **Check and extension.** The script verifies the swap on all 64 Fock states

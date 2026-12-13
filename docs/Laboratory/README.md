@@ -95,7 +95,7 @@ Expand[charge - (na - 1)]
 ```
 
 The matrix is a rank-one projector onto $(1,-1)^T/\sqrt2$. It acts in
-both spin sectors. We have reconstructed $Q=N_a-1$ without assuming
+both spin sectors. We have reconstructed $`Q=N_a-1`$ without assuming
 the antisymmetric combination at the beginning of the search. The
 last equality verifies every coefficient, not just the up-spin block.
 In a superconducting example one would instead extract the action on
@@ -108,18 +108,18 @@ fast it decays, first ask a question that can be answered without
 solving an open-system relaxation problem. At infinite temperature
 define the normalized-trace spectral distribution
 
-$$
+```math
 S_Q(\omega)=\frac{1}{D}\sum_{k,b}|Q_{bk}|^2
 \delta(\omega-E_b+E_k),\qquad D=\dim\mathcal H .
-$$
+```
 
 For traceless $Q$ its zeroth moment is the variance. Its first moment
 vanishes because pairs with opposite energy transfers have equal
-weight. Since $[H,Q]_{bk}=(E_b-E_k)Q_{bk}$, the second moment is
+weight. Since $`[H,Q]_{bk}=(E_b-E_k)Q_{bk}`$, the second moment is
 
-$$
+```math
 m_2=D^{-1}\operatorname{Tr}\left([H,Q]^\dagger[H,Q]\right).
-$$
+```
 
 Compute the commutator **before** restricting to the two-dot space. The
 contact has disappeared from the expression, so its trace factors out.
@@ -141,16 +141,16 @@ m2 = norm2[velocity];
 ```
 
 There is a short check. In the bright–dark basis the pair hopping
-has magnitude $|U-W|/2$. Exactly two dot configurations are connected,
-with $N_a$ differing by two. The commutator therefore has two entries
-of magnitude $|U-W|$ among 16 dot states. In the infinite-temperature
+has magnitude $`|U-W|/2`$. Exactly two dot configurations are connected,
+with $`N_a`$ differing by two. The commutator therefore has two entries
+of magnitude $`|U-W|`$ among 16 dot states. In the infinite-temperature
 ensemble the two dark spin occupations are independent Bernoulli
 variables, giving variance $1/2$. Thus for general $U$ the root mean
 square frequency is
 
-$$
+```math
 \omega_{\mathrm{rms}}=\sqrt{m_2/m_0}=\tfrac12|U-W|.
-$$
+```
 
 This width includes the zero-frequency weight. It is not a fitted
 half-width, an inverse lifetime or a statement that the line shape
@@ -160,9 +160,9 @@ longer factors into uniform occupation probabilities.
 
 ## Test a perturbation with different selection rules
 
-The residual mirror allows $\Delta N_a=\pm2$. Detuning just one dot adds
+The residual mirror allows $`\Delta N_a=\pm2`$. Detuning just one dot adds
 a term proportional to $b^\dagger a+a^\dagger b$ and permits
-$\Delta N_a=\pm1$ as well. Because these transfers land on disjoint
+$`\Delta N_a=\pm1`$ as well. Because these transfers land on disjoint
 matrix entries they cannot cancel in the normalized trace norm. A
 gate imbalance cannot be used to undo the interaction anisotropy.
 
@@ -172,10 +172,10 @@ dv = Expand[komutator[q[1], charge]];
 (* {1/4, 1/196} *)
 ```
 
-For a perturbation $\epsilon(n_1-1)$ one obtains
-$\omega_{\mathrm{rms}}^2=(U-W)^2/4+\epsilon^2/2$. The numerical
+For a perturbation $`\epsilon(n_1-1)`$ one obtains
+$`\omega_{\mathrm{rms}}^2=(U-W)^2/4+\epsilon^2/2`$. The numerical
 denominators follow from the convention of detuning **one** dot; a
-perturbation proportional to $n_1-n_2$ with the same coefficient has
+perturbation proportional to $`n_1-n_2`$ with the same coefficient has
 twice the imbalance. The derivation survives any finite bath with even
 bath terms and hopping only to the bright combination. Both commute with
 $Q$ and the bath trace still cancels. An asymmetric second contact

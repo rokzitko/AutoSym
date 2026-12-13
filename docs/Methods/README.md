@@ -18,17 +18,17 @@ and [discrete symmetries of Andreev qubits](../../Examples/Andreev/README.md).
 
 ## Continuous symmetries
 
-For $M$ complex modes, write $a_j=(\gamma_{2j-1}+i\gamma_{2j})/\sqrt{2}$,
-with $\{\gamma_a,\gamma_b\}=\delta_{ab}$. The search spans all $M(2M-1)$
+For $M$ complex modes, write $`a_j=(\gamma_{2j-1}+i\gamma_{2j})/\sqrt{2}`$,
+with $`\{\gamma_a,\gamma_b\}=\delta_{ab}`$. The search spans all $M(2M-1)$
 Hermitian quadratics modulo constants,
 
-$$
+```math
 G=\sum_{a<b} g_{ab}\,i\gamma_a\gamma_b,\qquad g_{ab}\in\mathbb R.
-$$
+```
 
-The traceless convention gives $i\gamma_{2j-1}\gamma_{2j}=n_j-1/2$.
-On an ordered Majorana monomial, $i[i\gamma_a\gamma_b,\cdot]$ replaces
-$\gamma_a$ by $\gamma_b$ or $\gamma_b$ by $-\gamma_a$; terms containing
+The traceless convention gives $`i\gamma_{2j-1}\gamma_{2j}=n_j-1/2`$.
+On an ordered Majorana monomial, $`i[i\gamma_a\gamma_b,\cdot]`$ replaces
+$`\gamma_a`$ by $`\gamma_b`$ or $`\gamma_b`$ by $`-\gamma_a`$; terms containing
 both or neither vanish. AutoSym assembles this sparse linear map and solves
 for its kernel. For symbolic phases it can use an exact specialization if
 the **entire** specialized kernel also annihilates the original matrix.
@@ -39,10 +39,10 @@ the **entire** specialized kernel also annihilates the original matrix.
 |---|---|
 | `"Dimension"`, `"Generators"` | Number of independent conserved generators and their SNEG expressions |
 | `"Planes"`, `"Coefficients"` | Ordered axis pairs and one row of coefficients per generator |
-| `"StructureConstants"` | $[G_i,G_j]=i\sum_k f_{ij}{}^k G_k$ |
+| `"StructureConstants"` | $`[G_i,G_j]=i\sum_k f_{ij}{}^k G_k`$ |
 | `"Center"`, `"Rank"`, `"CartanGenerators"` | Central operators and a maximal commuting set (including the center) |
 | `"LieAlgebra"`, `"SimpleFactors"` | Compact Lie algebra, factor types, ranks, dimensions and simple-root indices |
-| `"CartanMatrix"` | $A_{ij}=2(\alpha_i,\alpha_j)/(\alpha_i,\alpha_i)$ in the returned simple-root order |
+| `"CartanMatrix"` | $`A_{ij}=2(\alpha_i,\alpha_j)/(\alpha_i,\alpha_i)`$ in the returned simple-root order |
 
 `"Classify" -> False` stops after finding the generators. For a non-Abelian
 algebra, the root calculation uses 50-digit numerical diagonalization of the
@@ -70,14 +70,14 @@ discrete and Fock-space routines require purely fermionic models.
 
 ## Conserved operators beyond quadratics
 
-`FindConservedOperators[h, levels, d]` solves $[H,O]=0$ for traceless Hermitian
+`FindConservedOperators[h, levels, d]` solves $`[H,O]=0`$ for traceless Hermitian
 operators through Majorana degree `d` (default 4). `"Parity" -> 1` selects
 even operators, `-1` selects odd ones and `All` includes both. For an ordered
 index set $A$ the Hermitian basis element is
 
-$$
+```math
 B_A=i^{\lfloor |A|/2\rfloor}\prod_{a\in A}\gamma_a.
-$$
+```
 
 `"Words"` lists the nonempty index sets. Each row of `"Coefficients"` gives
 one of the `"Operators"` in this basis. `"Degrees"` gives its highest degree,
@@ -110,9 +110,9 @@ generators. This removes arbitrary polynomials in $H$, even when higher
 degrees cancel. For a nondegenerate spectrum every integral is such a
 polynomial. The representatives need not form a minimal generating set.
 
-For example, four spinless modes with $H=\sum_j\epsilon_j n_j+N(N-1)$,
-$N=\sum_j n_j$, have a resonant pair transfer when
-$\epsilon_1+\epsilon_4=\epsilon_2+\epsilon_3$:
+For example, four spinless modes with $`H=\sum_j\epsilon_j n_j+N(N-1)`$,
+$`N=\sum_j n_j`$, have a resonant pair transfer when
+$`\epsilon_1+\epsilon_4=\epsilon_2+\epsilon_3`$:
 
 ```wl
 snegspinlessfermionoperators[c];
@@ -125,22 +125,22 @@ Table[
 (* {{2, 4, 4}, {}} *)
 ```
 
-At resonance the only doublet is $|1001\rangle, |0110\rangle$. One quadratic
+At resonance the only doublet is $`|1001\rangle, |0110\rangle`$. One quadratic
 charge distinguishes the two states. The two quartic charges $T+T^\dagger$
-and $i(T-T^\dagger)$ connect them, with $T=c_1^\dagger c_4^\dagger c_2 c_3$.
+and $i(T-T^\dagger)$ connect them, with $`T=c_1^\dagger c_4^\dagger c_2 c_3`$.
 Detuning the fourth mode lifts the degeneracy.
 
 `"MaxWords" -> 1024` bounds the number of trial words. Product reduction
 requires all $4^M-1$ nonconstant words even for a low cutoff, limiting it to
 five complex modes by default. To count integrals without constructing them,
 `CommutantDimensions` uses square-free factorization of the two parity
-characteristic polynomials and their product. For multiplicities $m_\pm(E)$
+characteristic polynomials and their product. For multiplicities $`m_\pm(E)`$
 in the two sectors, the traceless dimensions are
 
-$$
+```math
 D_{\mathrm{even}}=\sum_E [m_+(E)^2+m_-(E)^2]-1,\qquad
 D_{\mathrm{odd}}=2\sum_E m_+(E)m_-(E).
-$$
+```
 
 `"ParityPaired"` requires identical multiplicities at **every** energy.
 A single shared energy already gives odd conserved operators. This spectral
@@ -152,10 +152,10 @@ calculation requires exact algebraic matrix elements and defaults to
 `FindEigenoperators[h, levels, d]` finds traceless, generally non-Hermitian
 operators satisfying
 
-$$
+```math
 [H,O]=\omega O,\qquad
 (E_b-E_k-\omega)\langle b|O|k\rangle=0.
-$$
+```
 
 A positive $\omega$ raises the energy, and $O^\dagger$ has frequency
 $-\omega$ (units $\hbar=1$). The default degree is 2. `"Parity" -> All`
@@ -181,7 +181,7 @@ eta = isospinplus[d[]] - isospinplus[f[1]];
 ```
 
 Together with $\eta^-=(\eta^+)^\dagger$ and
-$\eta^z=(n_d+n_f-2)/2$, the operator `eta` above generates an
+$`\eta^z=(n_d+n_f-2)/2`$, the operator `eta` above generates an
 $\mathfrak{su}(2)$ ladder:
 
 ```wl
@@ -190,7 +190,7 @@ etaz = (number[d[]] + number[f[1]] - 2)/2;
 (* {0, 0} *)
 ```
 
-Since $[H,\eta^\pm]=\pm 2x\eta^\pm$, each
+Since $`[H,\eta^\pm]=\pm 2x\eta^\pm`$, each
 nonzero step changes the particle number by two and the energy by
 $\pm 2x$. At $x=0$ this becomes a symmetry of the Hamiltonian.
 
@@ -198,12 +198,12 @@ $\pm 2x$. At $x=0$ this becomes a symmetry of the Hamiltonian.
 `"Coefficients"` correspond one to one. The rows use the Hermitian Majorana
 `"Words"` above, with complex coefficients and unit rightmost pivots in
 each frequency and parity sector. They are not normalized. For a linear
-field with coefficients $v_a$, divide by $\sqrt{\sum_a |v_a|^2}$ to obtain
-$\{O,O^\dagger\}=1$. A nonzero frequency then also implies $O^2=0$.
+field with coefficients $`v_a`$, divide by $`\sqrt{\sum_a |v_a|^2}`$ to obtain
+$`\{O,O^\dagger\}=1`$. A nonzero frequency then also implies $O^2=0$.
 At zero frequency the space is the complex span of the Hermitian solutions
 of `FindConservedOperators` at the same degree and parity.
 
-The cutoff restricts only the trial operator. Write $-i[H,O]$ in two
+The cutoff restricts only the trial operator. Write $`-i[H,O]`$ in two
 blocks: $A v$ within the trial words and $C v$ outside. Starting with
 $V=\ker C$, repeatedly retain only $v\in V$ with $A v\in V$ until the
 space closes. Diagonalizing $iA$ on this space and checking the full
@@ -227,7 +227,7 @@ Sort[Lookup[#, {"Value", "Dimension"}] & /@ scan["Enhancements"]]
 (* {{-12, 21}, {0, 12}, {4, 13}} *)
 ```
 
-The exchange convention is $-J\,\mathbf S_1\cdot\mathbf S_2$. With one real
+The exchange convention is $`-J\,\mathbf S_1\cdot\mathbf S_2`$. With one real
 parameter, a nonzero maximal minor bounds the candidate set; the full
 constraint matrix is evaluated at each real root. To vary several
 parameters simultaneously, pass a list:
@@ -292,7 +292,7 @@ For products of $\mathrm{SU}(2)$ and $\mathrm{U}(1)$, `MultipletBasis` builds
 all magnetic projections from the highest weights. The optional
 `"Hamiltonian" -> H` diagonalizes only the copies of each irrep. For example,
 the two Anderson singlets mix through a $2\times2$ matrix with diagonal
-entries $U/2,0$ and off-diagonal magnitude $2|V|$:
+entries $U/2,0$ and off-diagonal magnitude $`2|V|`$:
 
 ```wl
 ha = AndersonZBW[d[], f[], 3, 1];
@@ -321,12 +321,12 @@ the projections omitted from the diagonalization.
 indexing `ms`, tensor `"Ranks"` $K$, `"Component"` $q$, and a `"Matrix"`
 $R^{Kq}$ on the copy indices. With $r$ spin factors the convention is
 
-$$
+```math
 \langle j_b m_b,\mu|O|j_k m_k,\nu\rangle =
 \sum_{K,q} R^{Kq}_{\mu\nu}
 \prod_{\ell=1}^{r}
 \langle j_{k\ell} m_{k\ell}; K_\ell q_\ell | j_{b\ell} m_{b\ell}\rangle .
-$$
+```
 
 The ket couples to the operator to give the bra, with no additional
 dimension factor. An irreducible tensor component gives just one $(K,q)$.
@@ -336,7 +336,7 @@ spin factors and diagonal in the copy indices when using its energy basis.
 
 The ladder phase defaults to a positive first nonzero matrix element, scanning
 rows then columns with the first mode counted as the low bit for this scan.
-For `{d[], f[]}` this gives $I_+=I_{d,+}-I_{f,+}$. The one-channel convention
+For `{d[], f[]}` this gives $`I_+=I_{d,+}-I_{f,+}`$. The one-channel convention
 in NRG Ljubljana (`nrginit/hamiltonian.m`, `def1ch`) uses the opposite sign.
 Multiply just the isospin ladder by $-1$ to obtain its Nambu spinor:
 
@@ -356,13 +356,13 @@ the order, phases and possible rotations of degenerate copies.
 
 There is a compact normalization check requiring no alignment of phases.
 Let $R$ be one reduced block of a fixed component, with tensor ranks
-$K_\ell$ and bra multiplet dimension $d_b$. Sum its ordinary squared
+$`K_\ell`$ and bra multiplet dimension $`d_b`$. Sum its ordinary squared
 matrix elements over every magnetic projection and both copy indices.
 Clebsch–Gordan orthogonality gives a contribution
 
-$$
+```math
 \frac{d_b}{\prod_\ell(2K_\ell+1)}\operatorname{Tr}(R^\dagger R).
-$$
+```
 
 Distinct components are orthogonal in this sum. Use the creation blocks
 computed above in the original `mb` basis:

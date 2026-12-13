@@ -12,6 +12,20 @@ is hand-written. `chapters/` contains the book-specific front matter and
 appendices; `figures/` contains the original TikZ and PGFPlots drawings.
 `references.bib` maps paper links to print citations.
 
+## Writing equations for GitHub
+
+Simple symbols can use `$x$`. For subscripts, stars, brackets, vertical
+bars or escaped punctuation, use GitHub's protected inline form, e.g.
+``$`\{a_i,a_j^\dagger\}=\delta_{ij}`$``. This keeps Markdown from
+interpreting the TeX as emphasis or removing the anticommutator braces.
+Use the protected form after a hyphen as well, e.g. ``spin-$`1/2`$``.
+Write inline inequalities with `\lt` and `\gt`.
+
+Put display equations in fenced blocks labelled `math`. In multiline
+equations put `\\` at the start of the next row: GitHub can add a
+backslash at the end of a line. See the
+[junction Hamiltonians](../../Examples/Andreev/README.md#two-junction-conventions).
+
 ## Reproduce the calculations
 
 Run commands from the **repository root**. Use Python 3.9 or later
