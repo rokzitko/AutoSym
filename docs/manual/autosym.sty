@@ -1,0 +1,71 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{autosym}[2026/12/13 AutoSym manual]
+\RequirePackage{amsmath}
+\RequirePackage{fontspec,unicode-math}
+\setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,
+  ItalicFont=*-italic,BoldFont=*-bold,BoldItalicFont=*-bolditalic]
+\setmathfont{texgyrepagella-math.otf}
+\setsansfont{FiraSans}[Extension=.otf,UprightFont=*-Regular,
+  ItalicFont=*-Italic,BoldFont=*-SemiBold,BoldItalicFont=*-SemiBoldItalic,Scale=MatchLowercase]
+\setmonofont{FiraMono}[Extension=.otf,UprightFont=*-Regular,BoldFont=*-Bold,
+  Scale=0.82]
+\RequirePackage[english]{babel}
+\RequirePackage{microtype}
+\RequirePackage[inner=20mm,outer=20mm,top=23mm,bottom=22mm,headheight=15pt]{geometry}
+\RequirePackage{scrlayer-scrpage}
+\RequirePackage{booktabs,array,calc}
+\RequirePackage{xcolor,graphicx,tikz,pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta,calc}
+\RequirePackage{fvextra,needspace,csquotes}
+\RequirePackage{makeidx}
+\RequirePackage[backend=biber,style=numeric,sorting=none,giveninits=true,
+  maxbibnames=12,doi=true,isbn=false]{biblatex}
+\RequirePackage{xurl}
+\RequirePackage[unicode,bookmarksnumbered,colorlinks,linktoc=all]{hyperref}
+\RequirePackage{bookmark}
+\definecolor{ink}{HTML}{182F43}
+\definecolor{sea}{HTML}{006969}
+\definecolor{rust}{HTML}{AA421E}
+\definecolor{mist}{HTML}{E4F1EF}
+\hypersetup{linkcolor=sea,urlcolor=sea,citecolor=rust,
+  pdftitle={Discovering Symmetries in Quantum Impurity Models with AutoSym},
+  pdfsubject={Exact symmetry analysis with Mathematica and SNEG}}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{1}
+\setlength{\emergencystretch}{2.2em}
+\raggedbottom
+\clubpenalty=7000 \widowpenalty=7000 \displaywidowpenalty=5000
+\addtokomafont{disposition}{\color{ink}}
+\addtokomafont{section}{\color{sea}}
+\addtokomafont{subsection}{\color{ink}}
+\setkomafont{chapter}{\sffamily\bfseries\LARGE}
+\renewcommand*{\chapterformat}{\textcolor{rust}{\thechapter}\enskip}
+\RedeclareSectionCommand[beforeskip=0pt,afterskip=1.15em]{chapter}
+\RedeclareSectionCommand[beforeskip=-2.5ex plus -0.5ex,afterskip=1ex]{section}
+\setkomafont{caption}{\small}
+\setkomafont{captionlabel}{\sffamily\bfseries\color{sea}}
+\setcapindent{0pt}
+\pagestyle{scrheadings}
+\clearpairofpagestyles
+\automark[chapter]{chapter}
+\ihead{\headmark}
+\ohead{\textcolor{sea}{AutoSym}}
+\ofoot*{\pagemark}
+\setkomafont{pagehead}{\sffamily\upshape\footnotesize\color{ink}}
+\setkomafont{pagenumber}{\sffamily\bfseries\color{ink}}
+\newcommand{\partintro}[1]{\setpartpreamble[u][.8\textwidth]{%
+  \vspace{2em}\large\raggedright #1\par}}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\newcommand{\resultlabel}{\par\Needspace{4\baselineskip}\noindent
+  {\sffamily\bfseries\footnotesize\color{rust}Result}\par\nopagebreak}
+\newenvironment{diagram}{\begin{center}\begin{minipage}{\linewidth}\centering}
+  {\end{minipage}\end{center}}
+\DefineVerbatimEnvironment{verbatim}{Verbatim}{fontsize=\footnotesize,
+  breaklines=true,breakanywhere=true,breaksymbolleft={},
+  breakindent=1.5em,frame=leftline,framesep=5pt,framerule=1pt,
+  rulecolor=\color{sea},formatcom=\color{ink},xleftmargin=7pt}
+\tikzset{site/.style={circle,draw=sea,fill=mist,very thick,minimum size=8mm},
+  bath/.style={circle,draw=ink,fill=white,thick,minimum size=8mm},
+  link/.style={thick,ink},arrow/.style={-{Stealth[length=2mm]},thick,sea}}

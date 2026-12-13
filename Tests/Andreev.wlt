@@ -27,6 +27,7 @@ VerificationTest[
    sign printed in SciPost Phys. 20, 147 (2026), Eq. (9), fails for Eq. (1). *)
 xRules = {d[t_,a_] :> d[1-t,a], f[t_,l_,a_] :> -I l (1-2 t) f[1-t,l,1-a]};
 xPrinted = {d[t_,a_] :> d[1-t,a], f[t_,l_,a_] :> I l (1-2 a) (1-2 t) f[1-t,l,1-a]};
+mirrorRules = {d[t_,a_] :> (2 a-1) d[t,a], f[t_,l_,a_] :> (2 a-1) f[t,-l,a]};
 pairH = AndreevPairZBW[d[], leads, 2, 1, 1/5, 1/2, 2/5, phi];
 pairPi = pairH /. phi -> Pi;
 crossed = -I nc[f[CR,-1,UP], f[CR,1,UP]] + I nc[f[CR,-1,DO], f[CR,1,DO]];
@@ -45,6 +46,60 @@ VerificationTest[
      ConservedQ[pairH, pairQ], Expand[(pairH /. xRules) - pairH] =!= 0}],
   {32, 32, True, True, True, True, True, True, True},
   TestID -> "X at lambda=1/2, nu=1, phi=Pi: charge, spin, phase derivative and Q are odd"]
+
+VerificationTest[
+  Module[{g, elements, lift, xx, mk, mirror, anti, basis, blocks, switches, counts},
+    g = FindDiscreteSymmetries[pairPi, junction];
+    elements = DiscreteSymmetryElements[g];
+    lift[rules_, anti_] := ManyBodySymmetry[g, findAction[g, elements, rules, anti]];
+    xx = lift[xRules, False];
+    mk = lift[{f[t_,l_,a_] :> f[t,-l,a]}, True];
+    mirror = lift[mirrorRules, False];
+    anti = SymmetryProduct[mk, xx];
+    basis = DiscreteSymmetryBasis[xx];
+    blocks = basis["Blocks"];
+    switches[op_] := With[{pairs = SelectionRules[basis, op]},
+      Length[pairs] == 4 && AllTrue[pairs, Function[t, With[
+        {a = blocks[[t["Bra"]]], b = blocks[[t["Ket"]]]},
+        a["Parity"] == b["Parity"] && a["Weight"] == -b["Weight"]]]]];
+    counts = CommutantDimensions[pairPi, junction];
+    {xx["SquareByParity"], SymmetryProduct[xx,mirror]["CommutationByParity"],
+     Sort[anti["KramersParities"]], Sort[Length /@ Lookup[blocks, "Vectors"]],
+     AllTrue[SelectionRules[basis, pairPi], #["Bra"] == #["Ket"] &],
+     AllTrue[{number[d[]]-1, spinx[d[]], D[pairH, phi] /. phi -> Pi, anti, mirror}, switches],
+     Lookup[counts, {"DistinctEnergies", "OddDimension", "ParityPaired"}]}],
+  {<|1 -> -1, -1 -> -1|>, <|1 -> -1, -1 -> -1|>, {-1,1}, {16,16,16,16},
+   True, True, {32,0,False}},
+  TestID -> "Pair qubit: projective X, charge/spin/current selection and doublets within each parity"]
+
+VerificationTest[
+  Module[{g, elements, lift, xx, yy, basis, blocks, crossing},
+    g = FindDiscreteSymmetries[pairPi, junction];
+    elements = DiscreteSymmetryElements[g];
+    lift[rules_] := ManyBodySymmetry[g, findAction[g, elements, rules, False]];
+    xx = lift[xRules];
+    yy = SymmetryProduct[xx, lift[mirrorRules]];
+    basis = DiscreteSymmetryBasis[yy];
+    blocks = SelectionRules[basis, pairH];
+    (* X exchanges the two Y sectors and reflects phi about Pi. Within
+       each sector all roots are simple. A root has zero slope iff it
+       also zeros the phase derivative of the characteristic polynomial. *)
+    crossing[block_] := Module[{m = block["Matrix"], m0, dm, e, t, p, p0, stationary, energy, flat},
+      m0 = m /. phi -> Pi;
+      dm = D[m,phi] /. phi -> Pi;
+      p = CharacteristicPolynomial[m0 + t dm, e];
+      p0 = p /. t -> 0;
+      stationary = PolynomialGCD[p0, Coefficient[p,t]];
+      energy = If[basis["Blocks"][[block["Bra"]]]["Parity"] == 1, 1, 0];
+      flat = NullSpace[m0 - energy IdentityMatrix[Length[m0]]];
+      {Exponent[PolynomialGCD[p0,D[p0,e]], e], Exponent[p0,e] - Exponent[stationary,e],
+       (stationary /. e -> energy) === 0, Length[flat],
+       Simplify[m . Transpose[flat] - energy Transpose[flat]] === ConstantArray[0, {16,1}]}];
+    {yy["SquareByParity"], SymmetryProduct[xx,yy]["CommutationByParity"],
+     Simplify[ExpToTrig[SymmetryAction[pairH,xx] - (pairH /. phi -> 2 Pi-phi)]] === 0,
+     AllTrue[blocks, #["Bra"] == #["Ket"] &], crossing /@ blocks}],
+  {<|1 -> 1, -1 -> 1|>, <|1 -> -1, -1 -> -1|>, True, True, ConstantArray[{0,15,True,1,True},4]},
+  TestID -> "Pair qubit: 15 linear crossings at Pi and one phase-independent doublet per parity"]
 
 VerificationTest[
   Module[{r, b, q, weights, even, transitions},
@@ -132,3 +187,45 @@ VerificationTest[
        counts["OddDimension"], counts["ParityPaired"]}, {w, {1,2,-2}}]],
   {{0,True,0,False}, {2,True,128,True}, {2,True,128,True}},
   TestID -> "Spin qubit: discover both linear Majoranas and check complete parity pairing"]
+
+VerificationTest[
+  Module[{dark, h, field, r, w, op, check},
+    dark[a_] := (Exp[I phi/4] f[AN,-1,a] - Exp[-I phi/4] f[AN,1,a])/Sqrt[2];
+    check[sign_] := Module[{mode = f[AN,-1,UP]},
+      h = AndreevSpinZBW[d[], leads, u, gap, v, 0, sign gap Sin[phi/2], phi, 1+x];
+      field = (dark[UP] - sign conj[dark[DO]])/Sqrt[2];
+      w = -sign gap Cos[phi/2];
+      r = FindEigenoperators[h, junction, 1];
+      op = r["Operators"][[First[FirstPosition[r["Frequencies"], w, Missing[], {1}]]]];
+      {Sort[r["Frequencies"]] == Sort[{w,-w}], FreeQ[op, _d],
+       Simplify[ExpToTrig[Expand[op Coefficient[field,mode] - field Coefficient[op,mode]]]] === 0,
+       Simplify[ExpToTrig[Expand[komutator[h,field] - w field]]] === 0}];
+    check /@ {-1,1}],
+  ConstantArray[True, {2,4}],
+  TestID -> "Spin qubit ZBW: discover the exact finite-phase fermion and its signed frequency"]
+
+VerificationTest[
+  Module[{energies = {-1,1}, levels, h, sz, check},
+    (* Two equal-weight levels in each lead. At phi=Pi/3 and Delta=2,
+       g=Delta sin(phi/2)=1, so |W_S|=2 rather than the ZBW value g. *)
+    levels = Prepend[Flatten[Table[f[l,k], {l,energies}, {k,energies}]], d[]];
+    sz = Total[spinz /@ levels];
+    h = HubbardAtom[d[],u,x] +
+      Sum[k (number[f[l,k]]-1) - 2 bcs[f[l,k]] + genhop[v Exp[I l Pi/12]/2, f[l,k], d[]],
+        {k,energies}, {l,energies}] +
+      Sum[matrixhop[I ws Exp[-I Pi/6] PauliZ/2, f[-1,k], f[1,p]], {k,energies}, {p,energies}];
+    h = Expand[ExpToTrig[h]];
+    check[sign_] := Module[{hh = h /. ws -> 2 sign, r, j, chi, row},
+      r = FindEigenoperators[hh, levels, 1];
+      j = First[FirstPosition[r["Frequencies"], -sign Sqrt[3], Missing[], {1}]];
+      row = r["Coefficients"][[j]];
+      chi = r["Operators"][[j]]/Sqrt[Simplify[row . Conjugate[row]]];
+      {Sort[r["Frequencies"]] == {-Sqrt[3],Sqrt[3]}, FreeQ[chi, _d],
+       Simplify[Expand[komutator[hh,chi] + sign Sqrt[3] chi]] === 0,
+       Simplify[Expand[komutator[sz,chi] + chi/2]] === 0,
+       Simplify[Expand[nc[chi,chi]]] === 0,
+       Simplify[Expand[nc[conj[chi],chi] + nc[chi,conj[chi]]]] === 1,
+       AllTrue[{d[AN,UP],d[AN,DO]}, ConservedQ[nc[conj[chi],chi], #] &]}];
+    {FindEigenoperators[h /. ws -> 1, levels, 1]["Dimension"], check[1], check[-1]}],
+  {0, ConstantArray[True,7], ConstantArray[True,7]},
+  TestID -> "Dispersive Andreev junction: dark fermion at finite energy for both SOC signs and arbitrary U, x, V"]

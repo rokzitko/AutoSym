@@ -1,12 +1,18 @@
 (* For small clusters keep the full Fock space. A row of V contains ket
    coefficients, so a matrix between two subspaces is Conjugate[V].M.W^T. *)
 SymmetryAdaptedBasis::input = "Provide a classified, purely fermionic result with exact numerical Cartan generators and at most `1` modes.";
-SymmetryAdaptedBasis::diag = "The exact eigenspaces of a Cartan generator could not be resolved.";
+SymmetryAdaptedBasis::diag = "The exact eigenspaces of a symmetry operator could not be resolved.";
 SelectionRules::op = "The operator must use fermion modes from the supplied Fock basis.";
 IrrepDecomposition::roots = "The root data or highest-weight dimension check failed.";
 
 weightBlock[p_, w_, v_] := <|"Parity" -> p, "Weight" -> w, "Vectors" -> v|>;
 restrict[bra_, op_, ket_] := Conjugate[bra] . op . Transpose[ket];
+
+parityBlocks[states_] := Module[{parity, groups, rows = IdentityMatrix[Length[states]]},
+  parity[i_] := (-1)^Total[List @@ states[[i]]];
+  groups = GatherBy[Range[Length[states]], parity];
+  Table[weightBlock[parity[First[g]], {}, rows[[g]]], {g, groups}]
+];
 
 splitWeight[block_, mat_] := Module[
   {v = block["Vectors"], sub, values, eig, groups},
@@ -23,15 +29,13 @@ splitWeight[block_, mat_] := Module[
 
 Options[SymmetryAdaptedBasis] = {"MaxModes" -> 8};
 SymmetryAdaptedBasis[result_Association, OptionsPattern[]] := Catch[Block[{BASIS}, Module[
-  {n = Length[result["Modes"]], limit = OptionValue["MaxModes"], states, groups,
-   blocks, mat, parity, levels = result["Levels"]},
+  {n = Length[result["Modes"]], limit = OptionValue["MaxModes"], states,
+   blocks, mat, levels = result["Levels"]},
   If[result["Spins"] =!= {} || n > limit || !KeyExistsQ[result, "CartanGenerators"] ||
      !FreeQ[result["LieAlgebra"], _Missing],
     Message[SymmetryAdaptedBasis::input, limit]; Return[$Failed]];
   states = If[n == 0, {vc[]}, nonebasisvc[levels][[1,2]]];
-  parity[i_] := (-1)^DigitCount[i-1, 2, 1];
-  groups = GatherBy[Range[2^n], parity];
-  blocks = Table[weightBlock[parity[First[g]], {}, IdentityMatrix[2^n][[g]]], {g, groups}];
+  blocks = parityBlocks[states];
   Do[
     mat = matrixrepresentationvcsparse[op, states];
     If[!AllTrue[mat["NonzeroValues"], NumericQ],
@@ -50,11 +54,18 @@ operatorMatrix[basis_, op_] := Block[{BASIS},
 ];
 
 SelectionRules[basis_Association, op_] := Module[
-  {mat = operatorMatrix[basis, op], v, m},
+  {mat, v, ket, m, anti = False},
+  If[AssociationQ[op],
+    If[!KeyExistsQ[op, "Matrix"] || !BooleanQ[op["Antiunitary"]] ||
+       op["Levels"] =!= basis["Levels"] || op["FockStates"] =!= basis["FockStates"],
+      Message[SelectionRules::op]; Return[$Failed]];
+    mat = op["Matrix"]; anti = op["Antiunitary"],
+    mat = operatorMatrix[basis, op]];
   If[mat === $Failed, Return[$Failed]];
   v = Lookup[basis["Blocks"], "Vectors"];
+  ket = If[anti, Conjugate[v], v];
   Flatten[Last[Reap[Do[
-    m = Simplify[restrict[v[[i]], mat, v[[j]]]];
+    m = Simplify[restrict[v[[i]], mat, ket[[j]]]];
     If[!AllTrue[Flatten[m], zeroQ], Sow[<|"Bra" -> i, "Ket" -> j, "Matrix" -> m|>]],
     {i, Length[v]}, {j, Length[v]}]]], 1]
 ];

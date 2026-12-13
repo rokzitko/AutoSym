@@ -1,0 +1,68 @@
+\documentclass[paper=b5,fontsize=12pt,twoside,open=any,headings=small,
+  bibliography=totoc,index=totoc,numbers=noenddot]{scrbook}
+\usepackage{autosym}
+\addbibresource{references.bib}
+\makeindex
+\begin{document}
+\frontmatter
+\input{chapters/title}
+\input{chapters/preface}
+\tableofcontents
+\listoffigures
+\mainmatter
+\partintro{Which operations can one recognize before solving the spectrum?
+We start with field transformations, then follow their action on states,
+observables and transition frequencies.}
+\part{Physical foundations}
+\input{generated/theory}
+
+\partintro{Set up the first calculation, follow the constraints from
+ordered products to matrix kernels, then compare the results with the
+worked Wolfram Language sessions.}
+\part{Calculation and algorithms}
+{\raggedright\input{generated/start}\par}
+\input{generated/algorithms}
+{\raggedright\input{generated/methods}\par}
+
+\partintro{Each study introduces a Hamiltonian and a diagnostic.
+For interactive use begin each new study in a fresh kernel with
+\texttt{Get["Examples/Study.wl"]}. The longer tutorials give their
+own loading instructions.}
+\part{Quantum impurity models}\label{page-Examples}
+\input{generated/Foundations}
+\input{generated/ParallelDots}
+\input{generated/SpinChargeKondo}
+\input{generated/Triangle}
+\input{generated/Anisotropy}
+\input{generated/MajoranaEdge}
+\input{generated/TripleDots}
+\input{generated/AssistedHopping}
+\input{generated/Orbitals}
+\input{generated/SpinSplit}
+\input{generated/Island}
+\input{generated/TwoIslands}
+\input{generated/Andreev}
+{\raggedright\input{generated/nrg}\par}
+
+\partintro{A relation on a finite cluster is a starting point.
+Identify the physical generators, formulate an observable consequence
+and try to break the proposed explanation.}
+\part{Designing a research calculation}
+\input{generated/laboratory}
+\input{generated/research}
+
+\appendix
+\partintro{Function contracts, notation and independent checks of the
+solver interface. Consult the final appendix if a symbolic calculation
+stops or a symmetry appears to be missing.}
+\part{Reference and conventions}
+{\raggedright\input{generated/reference}\par}
+\input{chapters/conventions}
+\input{chapters/solver}
+\input{chapters/troubleshooting}
+\backmatter
+\renewcommand*{\bibfont}{\small\raggedright}
+\setlength{\bibitemsep}{.3\baselineskip}
+\printbibliography[title=References]
+\printindex
+\end{document}

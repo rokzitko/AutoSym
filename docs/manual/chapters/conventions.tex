@@ -1,0 +1,149 @@
+\chapter{Conventions and identification tables}
+\index{SNEG}\index{normal ordering}
+\section{Translating a Hamiltonian}
+In all examples the field declarations are made in an empty-vacuum
+ordering. The labels \texttt{CR}, \texttt{AN} distinguish creation and
+annihilation, \texttt{UP}, \texttt{DO} the spin projections. SNEG uses
+$0,1$ for creation and annihilation and $1,0$ for up and down. This
+explains the replacements \texttt{1-t} and \texttt{1-a} in the discrete
+examples. They refer to different indices. In a field such as
+\texttt{f[CR,-1,UP]} the middle argument is instead a lead label.
+It is the templates \texttt{f[-1]} and \texttt{f[1]} that belong in
+the list of levels.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+SNEG expression & Operator or convention\\
+\midrule
+\texttt{number[d[],UP]} & $d_\uparrow^\dagger d_\uparrow$\\
+\texttt{number[d[]]} & $n=n_\uparrow+n_\downarrow$\\
+\texttt{hubbard[d[]]} & $n_\uparrow n_\downarrow$\\
+\texttt{isozsq[d[]]} & $(n-1)^2=4(I^z)^2$\\
+\texttt{isospinz[d[]]} & $(n-1)/2$\\
+\texttt{isospinplus[d[]]} & $d_\uparrow^\dagger d_\downarrow^\dagger$\\
+\texttt{bcs[d[]]} & $I^++I^-=2I^x$\\
+\texttt{spinplus[d[]]} & $d_\uparrow^\dagger d_\downarrow$\\
+\texttt{spinz[d[]]} & $(n_\uparrow-n_\downarrow)/2$\\
+\texttt{hop[d[],f[]]} & $\sum_\sigma(d_\sigma^\dagger f_\sigma+
+ f_\sigma^\dagger d_\sigma)$\\
+\texttt{spinspin[d[],f[]]} & $\mathbf S_d\cdot\mathbf S_f$\\
+\texttt{komutator[h,op]} & $H O-O H$\\
+\texttt{conj[op]} & $O^\dagger$, including reversed product order\\
+\bottomrule
+\end{tabular}
+\end{center}
+Note the factor of four in \texttt{isozsq}. A term $U(I^z)^2/2$
+would give one quarter of the intended impurity interaction if used
+in place of $U(n-1)^2/2$. For the spin operators used in response
+functions the corresponding Pauli matrix is twice the spin on the
+singly occupied subspace. Thus a response calculated with a Pauli
+matrix at both vertices has four times the weight.
+
+\section{Compact simple algebras}
+\index{Cartan matrix}\index{Dynkin labels}\index{Lie algebra!identification}
+The table gives the rank $r$, the dimension $d$ of the algebra, and
+the number $p$ of positive roots, with $d=r+2p$. For the classical
+families the final column gives the dimension of the defining matrix
+representation, not the dimension of an arbitrary Fock multiplet.
+The notation $\mathfrak{usp}(2r)$ specifies the compact symplectic
+algebra with a $2r$-dimensional complex defining representation.
+
+\begin{center}
+\begin{tabular}{@{}llllr@{}}
+\toprule
+Type & Compact algebra & $d$ & $p$ & Defining\\
+\midrule
+$A_r$ & $\mathfrak{su}(r+1)$ & $r(r+2)$ & $r(r+1)/2$ & $r+1$\\
+$B_r$ & $\mathfrak{so}(2r+1)$ & $r(2r+1)$ & $r^2$ & $2r+1$\\
+$C_r$ & $\mathfrak{usp}(2r)$ & $r(2r+1)$ & $r^2$ & $2r$\\
+$D_r$ & $\mathfrak{so}(2r)$ & $r(2r-1)$ & $r(r-1)$ & $2r$\\
+\midrule
+$G_2$ & $\mathfrak g_2$ & 14 & 6 & ---\\
+$F_4$ & $\mathfrak f_4$ & 52 & 24 & ---\\
+$E_6$ & $\mathfrak e_6$ & 78 & 36 & ---\\
+$E_7$ & $\mathfrak e_7$ & 133 & 63 & ---\\
+$E_8$ & $\mathfrak e_8$ & 248 & 120 & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At small ranks $A_1=B_1=C_1$, $B_2=C_2$, $D_2=A_1\oplus A_1$ and
+$D_3=A_3$. The algebra of physical orbital rotations of a real
+three-vector is consequently printed as \texttt{su(2)}. Determine
+whether half-integer states actually occur by inspecting the representation.
+An independent commuting charge contributes one to both dimension
+and rank but no roots.
+
+For a concrete ambiguity consider the two rank-three matrices below,
+with rows labeled by coroots:
+\[
+ A_{B_3}=\begin{pmatrix}2&-1&0\\-1&2&-1\\0&-2&2\end{pmatrix},
+ \qquad
+ A_{C_3}=\begin{pmatrix}2&-1&0\\-1&2&-2\\0&-1&2\end{pmatrix}.
+\]
+The row with $-2$ is the shorter root. One short simple root gives
+$B_3$, two give $C_3$. Permuting the simple roots permutes the same
+rows and columns together. These two examples have identical $d,p$
+but different defining representations. They occur in the Hund and
+Dworin--Narath calculations, respectively.
+
+\section{Clebsch--Gordan conventions}
+\index{Clebsch--Gordan coefficients}\index{reduced matrix elements}
+The coefficient for a transition from $j_k,m_k$ to $j_b,m_b$ by a
+rank-$K$ component $q$ is
+\[
+ C_{m_bm_k}^{Kq}=(-1)^{j_k-K+m_b}\sqrt{2j_b+1}
+ \begin{pmatrix} j_k&K&j_b\\m_k&q&-m_b\end{pmatrix}.
+\]
+It vanishes unless $m_b=m_k+q$ and
+$|j_b-j_k|\le K\le j_b+j_k$, with integer $j_b+j_k+K$.
+The reduced coefficient in this book multiplies $C$, not the $3j$
+symbol. If using a convention in which the Clebsch--Gordan coefficient
+is divided by $\sqrt{2j_b+1}$, the corresponding reduced element is
+larger by exactly that factor. Apply this conversion independently
+to every SU(2) factor.
+
+For a scalar identity, $K=q=0$ and $C_{mm}^{00}=1$ for equal spins.
+The reduced coefficient is therefore one on a single copy. For the
+operator $J_z$ within a nontrivial spin $j$,
+$C_{mm}^{10}=m/\sqrt{j(j+1)}$ and the coefficient is
+$\sqrt{j(j+1)}$. This gives the trace check
+\[
+ \sum_{m=-j}^{j}|\langle jm|J_z|jm\rangle|^2
+ =\frac{(2j+1)j(j+1)}{3}.
+\]
+The conventional spherical components of a vector are
+$T_{+1}=-J_+/\sqrt2$, $T_0=J_z$, $T_{-1}=J_-/\sqrt2$.
+The solver's axial interface accepts an actual transverse operator;
+it does not automatically make this spherical conversion.
+
+For an electron creator on an empty orbital the spin part couples
+$0\otimes\frac12\to\frac12$ with unit coefficient. Adding an up
+electron to a down electron instead couples
+$\frac12\otimes\frac12\to0$, with coefficient of magnitude
+$1/\sqrt2$. Equal ordinary creation amplitudes are thus consistent
+with different reduced magnitudes. Rephasing the double-occupancy
+state changes a reduced sign, which cancels only when both vertices
+are transformed consistently.
+
+\section{Symbols used in the algorithms}
+\index{Majorana normalization}\index{parity}
+\begin{center}\small
+\begin{tabular}{@{}lP{.68\linewidth}@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+$M,n,D$ & Complex modes, $2M$ real axes and $2^M$ Fock states\\
+$A,B_A$ & Ordered axis set and corresponding Hermitian word\\
+$V$ & Generator coefficient rows in the algebra algorithms; a hopping amplitude in model Hamiltonians\\
+$P$ & Fermion parity, except for an explicitly named projector, pair field or solver label\\
+$G_i,C_i$ & Generators and a basis of a maximal commuting subalgebra\\
+$\alpha,\lambda,\rho$ & Root, weight and half sum of positive roots; $\rho$ also denotes a density matrix in trace formulas\\
+$b,k,\mu,\nu$ & Bra and ket sectors and the two copy indices\\
+$K,q$ & Tensor rank and component; $K$ on a ket denotes complex conjugation\\
+$\omega,\Delta_{bk}$ & Commutator frequency and signed energy difference $E_b-E_k$\\
+$x$ & A model-specific real tuning parameter, often $\epsilon_d+U/2$\\
+\bottomrule
+\end{tabular}
+\end{center}

@@ -1,0 +1,23 @@
+\begin{diagram}
+\begin{tikzpicture}[x=1cm,y=.95cm,font=\small]
+  \draw[arrow,ink] (-.7,-3.9)--(-.7,2.1) node[above] {$E$};
+  \foreach \y/\value in {-3.5/{-7/2},-2.5/{-5/2},-1.5/{-3/2},1.5/{3/2}}{
+    \draw[ink] (-.62,\y)--(-.78,\y) node[left] {$\value$};
+  }
+  \node[font=\sffamily\small\bfseries,ink] at (1.7,2.55) {Kanamori};
+  \node[font=\sffamily\small\bfseries,ink] at (7.4,2.55) {Dworin--Narath};
+  \draw[rust,very thick] (0,-3.5)--(3.4,-3.5) node[midway,above] {$(1,1)\quad 9$};
+  \draw[sea,very thick] (0,-1.5)--(3.4,-1.5) node[midway,above] {$(0,2)\quad 5$};
+  \draw[sea,very thick] (0,1.5)--(3.4,1.5) node[midway,above] {$(0,0)\quad 1$};
+  \draw[rust,very thick] (5.7,-2.5)--(9.1,-2.5) node[midway,above] {$S=1\quad 9$};
+  \draw[sea,very thick] (5.7,1.5)--(9.1,1.5) node[midway,above] {$S=0\quad 6$};
+  \draw[ink,dashed] (3.4,-3.5)--(5.7,-2.5);
+  \draw[ink,dashed] (3.4,-1.5)--(5.7,1.5);
+  \draw[ink,dashed] (3.4,1.5)--(5.7,1.5);
+\end{tikzpicture}
+\captionof{figure}[Two electrons in three orbitals]{Atomic two-electron energies at $U=8$, $J=1$, $x=1$.
+Left labels give $(S,L)$ followed by degeneracy. Removing the orbital
+Casimir unites the two spin-singlet sectors into the symmetric
+six-dimensional orbital multiplet. The dashed lines connect states
+with the same spin and orbital content.}
+\end{diagram}

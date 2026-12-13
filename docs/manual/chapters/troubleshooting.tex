@@ -1,0 +1,78 @@
+\chapter{Troubleshooting a calculation}
+\index{troubleshooting}
+\section{A minimal diagnostic sequence}
+\minisec{The input is returned unevaluated}
+Open a new kernel. Check that the SNEG package is available before
+loading AutoSym. In a notebook evaluate each package load in a
+separate cell: symbols in the remainder of an already parsed cell can
+belong to the wrong context. Confirm that the public function has
+usage text. The model constructors have their own context and require
+the separate load of \texttt{Examples/Models.wl}.
+
+\minisec{A term is unsupported}
+Start with one level and one term. Verify its declared spin and
+ordering. Add the other terms one by one, declaring each scalar and
+including the bath levels in the input list. An expression formed with
+ordinary multiplication of two operator factors is not a
+noncommutative product. For an explicit local moment, a repeated
+component of the same moment in one monomial is outside the continuous
+ansatz. Simplify the spin identity first if valid in the chosen
+representation.
+
+\minisec{The Hermitian coefficient test fails}
+Subtract the adjoint of the expanded Hamiltonian, with complex
+amplitudes declared as such. Inspect the remaining independent
+monomials. On a spin-orbit link the reverse hopping uses the whole
+adjoint matrix, including the spin transpose. For pairing make sure the
+annihilators occur in reverse order. A Hermitian input with a symbolic
+phase may require explicit real assumptions or an equivalent
+trigonometric form. An arbitrary complex parameter is not a real gate.
+
+\minisec{The expected symmetry is missing}
+Check the centered gate, the sign convention for exchange, and the
+Wilson-site staggering. Substitute the special parameter relation into
+the Hamiltonian before solving. Confirm that the expected generator
+belongs to the trial space: a product of two densities is not generally
+quadratic. A finite discrete search uses fourth-root phases, so a change
+of gauge can move an operation outside the enumerated set. Transform
+the candidate back with the inverse gauge change and test it explicitly.
+
+\minisec{There are too many generators}
+Inspect mode support. Free orbitals, identical uncoupled baths and
+zero one-body energies may each contribute a large stabilizer.
+Check whether a rotation acts within the physical projector and whether
+it continues onto the next bath bond. When a symbolic coefficient
+vanishes identically because of an earlier assignment, restarting the
+kernel is often faster than tracing the dependent definitions.
+
+\minisec{The root identification is inconclusive}
+Use the dimension, center and exact brackets before trying further
+classification. Specialize the parameters at a nonsingular exact point.
+If the proposed physical spin and charge span the space, verify their
+commutators and independence directly. Do not equate equal rank and
+dimension with equal Lie type.
+
+\minisec{A calculation exceeds a limit}
+Check the number of complex modes, not the number of templates.
+Restrict the word parity or specify a frequency. For a discrete group
+inspect its generators without enumerating every element. For an
+enhancement calculation test the suspected branch on an exact slice.
+Increasing the limit is appropriate only after estimating the next
+matrix size and deciding what the additional result would establish.
+
+\section{Reproducing and extending the studies}
+\index{reproduction}
+From the repository root, run the regression suite, check the studies and
+tutorials, then rebuild the manual. Omit \texttt{-{}-solver} to skip the
+two NRG runs. The preceding appendix describes the independent test
+of all supported solver symmetries.
+\begin{verbatim}
+math -noinit -noprompt -script Tests/Run.wl
+python3 docs/check.py --solver
+python3 docs/manual/build.py
+\end{verbatim}
+To extend a study, make a copy outside the example tree. Keep an exact
+baseline, alter one physical feature and predict which observable should
+change. If the Hamiltonian conventions differ, write the operator
+explicitly and give the parameter conversion. Check a small cluster
+before extrapolating: a short exact counterexample may settle the question.

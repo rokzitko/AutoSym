@@ -1,0 +1,94 @@
+\chapter{Auditing a Wilson-chain calculation}
+\index{NRG Ljubljana}\index{Wilson chain}
+\section{Three levels of comparison}
+An NRG calculation successively adds bath orbitals and discards
+high-energy states after diagonalization. A mismatch in a spectrum can
+enter before the first truncation. Test a short chain with enough
+retained states to make truncation irrelevant. This tests the initial
+states, scale, hopping signs, reconstruction of magnetic projections
+and the convention of the observable independently of convergence in
+the continuum limit.
+
+\minisec{Absolute energies}
+Choose the same Hamiltonian on the seed and on each extended cluster.
+In every shell resolve the conserved labels in the direct occupation
+basis. For a solver multiplet with spin label \texttt{SS}, include the
+$2S+1$ distinct projections rather than counting a single state. For
+isospin do the same, using $Q=2I_z$. Include the prescribed shell
+dependence of the parity label. Sort the two energy lists within each
+sector. A common shift implicates an energy origin; an error that grows
+by a fixed factor per shell suggests a rescaling mismatch. A discrepancy
+only in paired models can indicate a missing complex conjugation on the
+anomalous link.
+
+\minisec{Thermodynamics}
+For exact eigenvalues $E_i$ and normalized eigenvectors use
+\[
+ p_i=\frac{\exp[-(E_i-E_{\min})/T]}{\sum_j\exp[-(E_j-E_{\min})/T]},
+ \qquad
+ \langle q_d^2\rangle=\sum_i p_i\langle i|(n_d-1)^2|i\rangle .
+\]
+Subtracting $E_{\min}$ prevents a low-temperature overflow. The
+temperature of a shell observable and the temperature requested for a
+full-density-matrix spectrum need not coincide. Compare the shell
+temperature before comparing the charge fluctuation.
+
+\minisec{Dynamics}
+In the ordinary energy basis construct both vertices directly from
+the SNEG fields. Use complex products $A_{ji}^*B_{ji}$, rather than a
+modulus squared, unless the operators coincide. In the Green function
+each weight is divided by $i\omega_n-(E_j-E_i)$ with
+$\omega_n=(2n+1)\pi T$ for a fermion and $2n\pi T$ for a boson.
+At zero bosonic frequency add the limiting term
+$-\beta p_i A_{ji}^* B_{ji}$ for every degenerate pair in the solver
+Green-function convention. A static connected response requires the
+additional subtraction of the product of means.
+
+\section{Dimension factors belong to the trace}
+\index{trace factors}\index{isospin!response}
+In a spin and isospin multiplet the spin vector is rank zero in
+isospin. Thus its isospin contraction contributes the entire degeneracy
+$2I+1$. For the $q=0$ spin component a sum over magnetic projections
+contributes $(2S_b+1)/3$ times the squared reduced matrix element.
+Their product is the factor for \texttt{ISO} and \texttt{ISO2}.
+For \texttt{ISOSZ} the transverse element is already projection
+resolved in spin and the missing trace is only $2I+1$.
+
+As an example, a transition from a spin singlet to a triplet has unit
+Clebsch--Gordan coefficient at $m_b=0$. Its spin trace factor is
+$3/3=1$. The reverse transition has factor $1/3$ and the corresponding
+reduced element changes magnitude to reproduce the same ordinary
+transition. A common multiplicative correction to every matrix element
+cannot repair both directions. In addition the multiplets change when
+each new site is coupled. These factors must enter in the solver where
+the trace is performed.
+
+\section{Reproducing the independent test}
+The script \texttt{Tests/NRGSolver.wl} takes its executable from
+\texttt{NRG\_EXECUTABLE} or the search path. It needs a version-9 build
+with all listed symmetry types. Use the shell command
+\begin{verbatim}
+math -noinit -noprompt -script Tests/NRGSolver.wl
+\end{verbatim}
+The test chooses $\Lambda=3$, $z=3/4$, discretization \texttt{Y},
+band rescale $3/2$, \texttt{keep=512} and $T=1/4$. The largest final
+cluster has four spinful levels, so even a calculation retaining
+individual states fits within the limit. The \texttt{ISO2} case has two
+channels with opposite terminal isospin signs. Other cases introduce
+polarization, anomalous pairing and different spin transfers. These
+are independent parameter choices from those of the tutorial.
+
+For every reduction the script compares absolute energies, shell
+temperatures, charge fluctuations, integrated weights in the negative,
+zero and positive bins, and four Matsubara values. Its absolute error
+threshold is $10^{-11}$. The bins test weights, not a reconstruction of
+each delta-function position. The additional Green functions test the
+energy dependence. Mixed and anomalous correlators constrain relative
+phases which drop out of diagonal spectra. Successful temporary runs
+are removed; a failed solver run reports the directory for diagnosis.
+
+These are finite-chain, untruncated checks. A research calculation still
+needs convergence in chain length, retained states, bath discretization,
+twist averaging and any real-frequency broadening used to interpret
+the continuum. A unit anticommutator sum is necessary but does not
+establish convergence of a narrow resonance.

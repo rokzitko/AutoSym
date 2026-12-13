@@ -1,0 +1,22 @@
+\begin{diagram}
+\begin{tikzpicture}[font=\small]
+  \node[site] (one) at (0,1.1) {$d_1$};
+  \node[site] (two) at (0,-1.1) {$d_2$};
+  \node[bath] (end) at (2.9,0) {$f$};
+  \draw[link] (one) -- node[above] {$V$} (end);
+  \draw[link] (two) -- node[below] {$V$} (end);
+  \draw[thick,rust,dashed] (one)--node[left] {$W$} (two);
+  \draw[arrow] (3.8,0) -- node[above,font=\footnotesize\sffamily] {rotate} (5.15,0);
+  \node[site] (b) at (6.2,1.1) {$b$};
+  \node[site] (a) at (6.2,-1.1) {$a$};
+  \node[bath] (f) at (9.5,1.1) {$f$};
+  \draw[link] (b) -- node[above] {$\sqrt2 V$} (f);
+  \draw[arrow,rust,dashed,Stealth-Stealth] (b) -- node[right,font=\footnotesize\sffamily]
+    {pair transfer} (a);
+  \node[anchor=west,font=\footnotesize\sffamily,ink] at (6.85,-1.1) {no one-body link};
+\end{tikzpicture}
+\captionof{figure}[Bright and dark orbitals in parallel dots]{Changing to contact and null orbitals. Solid bonds denote
+electron hopping. The interaction in the rotated basis includes
+pair transfer proportional to $U-W$ as well as density and spin terms.
+Only the process changing dark occupation is indicated.}
+\end{diagram}

@@ -1,0 +1,32 @@
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[ink] (current page.south west) rectangle (current page.north east);
+  \begin{scope}[shift={($(current page.south)+(0,68mm)$)},scale=1.23]
+    % A2 roots in projection. Centers of alternating triangles are the
+    % weights of the fundamental and its conjugate.
+    \foreach \a in {0,60,...,300}{
+      \draw[white!18!ink] (0,0)--(\a:39mm)--(\a+60:39mm);
+      \draw[white!12!ink] (\a:39mm)--(\a+120:39mm);
+      \fill[white] (\a:39mm) circle (1.25mm);
+    }
+    \foreach \a in {30,150,270}{
+      \draw[teal!55!white,line width=1.2pt] (\a:22.517mm)--(\a+120:22.517mm);
+      \fill[teal!55!white] (\a:22.517mm) circle (1.6mm);
+      \draw[orange!75!white,line width=1.2pt] (\a+60:22.517mm)--(\a+180:22.517mm);
+      \fill[orange!75!white] (\a+60:22.517mm) circle (1.6mm);
+    }
+  \end{scope}
+\end{tikzpicture}
+\vspace*{5mm}
+{\sffamily\color{white}\raggedright
+{\large\color{teal!45!white} AutoSym\enspace / \enspace Research manual\par}
+\vspace{12mm}
+{\fontsize{27}{33}\selectfont\bfseries Discovering Symmetries\\
+in Quantum Impurity\\Models with AutoSym\par}
+\vspace{7mm}
+{\large A practical guide to exact symmetry analysis\\
+with Mathematica and SNEG\par}
+\vfill
+{\small December 2026\par}}
+\end{titlepage}

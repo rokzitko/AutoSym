@@ -1,0 +1,77 @@
+\addchap{How to use this book}
+Why does a quantum dot have a dark orbital if an electron can tunnel
+through either arm of the device? The null space of the contact matrix
+explains why a certain one-electron amplitude vanishes. It says little
+about the fate of a pair of electrons. Interactions can transfer the
+pair and leave only a reflection quantum number. This distinction
+between a conserved occupation and a conserved parity is an example of
+the questions AutoSym is designed to answer.
+
+The input is a finite Hamiltonian written in the second-quantization
+language of SNEG~\cite{sneg}. The aim is to obtain a short expression,
+an exact parameter condition and a prediction that can be checked
+independently. The continuous search has close methodological overlap
+with the Majorana framework of He, You and Xu~\cite{he}. The book also
+discusses discrete actions, higher-degree operators, symmetry-resolved
+states and the initial data for numerical renormalization.
+
+\minisec{Reading routes}
+For a first calculation turn to \hyperref[getting-started]{Getting started}.
+For a physical example begin with
+\hyperref[parallel-dots-what-is-dark]{parallel dots}. For a problem with
+pairing and spin-orbit coupling, start with the
+\hyperref[andreev-qubits]{Andreev qubits}. If the purpose is to choose a
+solver basis, read \hyperref[from-a-finite-cluster-to-nrg-ljubljana]{the
+NRG chapter} before identifying the largest algebra. Part IV follows
+the investigation of an unfamiliar model through to a measurable
+correlator. The appendices give function contracts, conventions and
+diagnostic tests. The index includes all public symbols.
+
+\minisec{Background}
+We assume familiarity with second quantization, thermal averages and
+elementary angular momentum. The roots and weights needed here are
+developed in Part I. Useful further references are Hall on Lie algebras
+and Edmonds on angular momentum~\cite{hall,angular}. The pair ladders
+build on Yang's $\eta$ pairing~\cite{eta}. The NRG discussion presumes
+the Wilson-chain representation and uses the full-density-matrix
+approach~\cite{nrg,fdm}.
+
+\minisec{Reproducing the calculations}
+Use the accompanying AutoSym checkout. All paths in commands are
+relative to its root unless indicated. SNEG must be on the Wolfram
+search path. In a notebook set the working directory to the checkout
+and evaluate the package loads before entering expressions that use
+their symbols. In a command shell, for example, run
+\begin{verbatim}
+math -noinit -noprompt -script Examples/Triangle/Triangle.wl
+\end{verbatim}
+The ten studies load \texttt{Examples/Study.wl}. It declares the
+spinful families \texttt{d,f}, the spinless family \texttt{c} and the
+real scalar parameters. The helper \texttt{show} prints a quantity in
+input form, \texttt{matrix} builds its occupation matrix with SNEG,
+and \texttt{unitary} selects the discovered map with the specified
+annihilator images. The excerpts show the calculation; the files also
+contain assertions which terminate a failed script. Use a fresh kernel
+for each study. Within a tutorial execute the blocks in order.
+
+Run \texttt{python3 docs/check.py} to re-evaluate the studies and
+tutorials. Add \texttt{-{}-solver} with a compatible
+\texttt{nrg} executable to run the optional solver examples. The
+typeset edition reads the checked excerpts directly from the same
+Markdown pages. Its build instructions are in
+\texttt{docs/manual/README.md}.
+
+\minisec{What the numbers mean}
+Unless explicitly stated, a number in an example is exact, in a common
+energy unit, and refers to the displayed finite Hamiltonian.
+An odd electron field has two possible sign conventions for its frequency:
+we always use $[H,O]=\omega O$. The chemical potential is part of $H$.
+Where a paper motivates an extension, the parameters in this book specify
+the calculation to reproduce; they need not be the parameters of a figure
+in that paper.
+
+\minisec{Cover}
+The six white points are the roots of $A_2$. The colored triangles
+show the weights of the fundamental representation of SU(3) and its
+conjugate. The two sets occur on the one- and two-electron plateaus
+of the spinless triple dot.

@@ -1,0 +1,20 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+  \foreach \x/\title in {0/odd,6/even}{
+    \fill[mist,rounded corners=3pt] (\x-2.45,-1.15) rectangle (\x+2.45,1.15);
+    \node[font=\sffamily\small\bfseries,ink] at (\x,.73) {\title\ parity};
+  }
+  \node (d) at (-1.6,-.22) {$|\downarrow\rangle$};
+  \node (u) at (1.6,-.22) {$|\uparrow\rangle$};
+  \node (e) at (4.4,-.22) {$|0\rangle$};
+  \node (p) at (7.6,-.22) {$|\uparrow\downarrow\rangle$};
+  \draw[arrow] (d) -- node[above] {$S^+$} (u);
+  \draw[arrow,rust] (e) -- node[above] {$I^+$} (p);
+  \node at (0,-.8) {$S=1/2,\ I=0$};
+  \node at (6,-.8) {$S=0,\ I=1/2$};
+\end{tikzpicture}
+\caption[Spin and isospin on one orbital]{The two elementary doublets on a spinful orbital. The arrows
+are actions on states, not energy axes. A centered gate splits the
+isospin doublet by $2x$ without splitting the spin doublet.}
+\end{figure}

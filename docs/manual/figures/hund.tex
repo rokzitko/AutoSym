@@ -1,0 +1,27 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.90\linewidth,height=6.9cm,xmin=-4,xmax=4,ymin=-13,ymax=13,
+  xlabel={$U$},ylabel={$J$},tick label style={font=\footnotesize},
+  xtick={-3,0,3},ytick={-12,-4,0,4,12},grid=major,grid style={ink!12},
+  axis line style={ink},tick style={ink},clip=false]
+  \addplot[ink,very thick,domain=-4:4,samples=2] {0};
+  \addplot[sea,very thick,domain=-4:4,samples=2] {4*x/3};
+  \addplot[rust,very thick,domain=-3.25:3.25,samples=2] {-4*x};
+  \draw[ink,thick,dashed] (axis cs:3,-13)--(axis cs:3,13);
+  \addplot[only marks,mark=*,mark size=1.8pt,ink] coordinates {(3,-12) (3,0) (3,4)};
+  \addplot[only marks,mark=*,mark size=3pt,ink,mark options={fill=white,very thick}]
+    coordinates {(0,0)};
+  \draw[thin,ink] (axis cs:-.05,-.65)--(axis cs:-.35,-4.4);
+  \node[font=\small] at (axis cs:-.42,-5.7) {$64$};
+  \node[font=\small,ink] at (axis cs:-2.2,1.8) {$12$};
+  \node[font=\small,sea] at (axis cs:-2.6,-5.7) {$13$};
+  \node[font=\small,rust] at (axis cs:-1.6,10.2) {$21$};
+  \node[font=\small,ink] at (axis cs:1.75,8.5) {generic: $9$};
+\end{axis}
+\end{tikzpicture}
+\caption[Enhanced symmetries of the Hund cluster]{Quadratic dimensions of the equal-contact Hund cluster for
+$V=1$ and zero detunings. The three lines are $J=0$ (horizontal),
+$3J=4U$ (rising) and $J=-4U$ (falling). The dashed slice $U=3$
+intersects each away from the free point.}
+\end{figure}
