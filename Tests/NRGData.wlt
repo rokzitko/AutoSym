@@ -45,6 +45,27 @@ VerificationTest[
   TestID -> "NRG data: atomic QS reduced creator, projected Hubbard transition and spin vector"]
 
 VerificationTest[
+  Module[{file = CreateTemporary[], triplet, iso, axial, iso2},
+    triplet[type_, levels_, op_] := Module[{seed, rows, at},
+      seed = NRGSeed[NRGSymmetry[0, levels, levels, "Chain" -> "ParticleHoleSymmetric", "SymmetryType" -> type]];
+      ExportNRGData[file, seed, <|"Xi" -> ConstantArray[{1/2}, Length[levels]]|>,
+        "Triplets" -> <|"S" -> op|>];
+      rows = Import[file, "Table"];
+      at[tag_] := First[FirstPosition[rows, {tag}, Missing[], {1}]];
+      rows[[at["tS"]+1;;at["z"]-1]]
+    ];
+    iso = triplet["ISO", {d[]}, spinz[d[]]];
+    axial = triplet["ISOSZ", {d[]}, spinx[d[]]];
+    iso2 = triplet["ISO2", {d[],f[]}, spinz[d[]]];
+    DeleteFile[file];
+    {iso == {{2},{1,2,1,2},{Sqrt[3]/2},{2,1,2,1},{0}},
+     axial == {{5},{1,0,1,0},{0},{1,0,1,2},{1/2},{1,2,1,0},{1/2},{1,2,1,2},{0},{2,1,2,1},{0}},
+     First[iso2] == {6} && Cases[iso2, {_,_,_,_}] ==
+       {{1,1,1,1},{1,1,1,3},{1,3,1,1},{1,3,1,3},{2,2,2,2},{3,1,3,1}}}],
+  {True, True, True},
+  TestID -> "NRG data: spin triplets preserve isospin, with unscaled components and zero blocks"]
+
+VerificationTest[
   Module[{file = CreateTemporary[], seed, rows, at},
     seed = NRGSeed[NRGSymmetry[0, {d[]}, {d[]}, "SymmetryType" -> "QSZ4"]];
     ExportNRGData[file, seed, <|"Xi" -> {{1/2}}|>,
@@ -78,20 +99,26 @@ VerificationTest[
   TestID -> "NRG data: reject wrong projections, rank admixtures, invalid coefficients and ambiguous names"]
 
 VerificationTest[
-  Module[{file = CreateTemporary[], seed, write, rejected},
+  Module[{file = CreateTemporary[], seed, write, axial, rejected},
     seed[type_] := NRGSeed[NRGSymmetry[0, {d[]}, {d[]},
       "Chain" -> "ParticleHoleSymmetric", "SymmetryType" -> type]];
     write[type_, opt_] := ExportNRGData[file, seed[type], <|"Xi" -> {{1/2}}|>, opt];
+    axial = NRGSeed[NRGSymmetry[0, {d[],f[]}, {f[]},
+      "Chain" -> "ParticleHoleSymmetric", "SymmetryType" -> "ISOSZ"]];
     rejected = Quiet[Join[
       Table[write[type, "Doublets" -> <|"A" -> d[]|>], {type, {"U1","SU2","P"}}],
       {write["ISO", "Doublets" -> <|"A" -> d[AN,DO]|>],
-       write["ISO", "Triplets" -> <|"S" -> spinz[d[]]|>],
-       write["ISOSZ", "Triplets" -> <|"S" -> spinx[d[]]|>],
+       write["ISO", "Triplets" -> <|"S" -> spinx[d[]]|>],
+       write["ISO", "Triplets" -> <|"S" -> isospinz[d[]]|>],
+       write["ISOSZ", "Triplets" -> <|"S" -> spinz[d[]]|>],
+       ExportNRGData[file, axial, <|"Xi" -> {{1/2}}|>,
+         "Triplets" -> <|"S" -> nc[isospinz[d[]], spinx[f[]]]|>],
+       write["SU2", "Triplets" -> <|"S" -> spinz[d[]]|>],
        write["QSZ", "Triplets" -> <|"S" -> spinz[d[]]|>]}]];
     DeleteFile[file];
     AllTrue[rejected, # === $Failed &]],
   True,
-  TestID -> "NRG data: require explicit fields without spin labels and guard unsupported spin spectra"]
+  TestID -> "NRG data: require explicit fields without spin labels and reject wrong spin or isospin tensors"]
 
 VerificationTest[
   Module[{file = CreateTemporary[], seed, valid, rejected},

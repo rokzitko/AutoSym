@@ -493,6 +493,8 @@ The binary file contains pairs of energy and **integrated weight** for
 $\langle\{d_\uparrow,d_\uparrow^\dagger\}\rangle=1$. The Matsubara columns
 are frequency, real part and imaginary part. Here $\langle S_d^z\rangle=0$,
 so $\chi_{\rm loc}=-G_{zz}(i0)$, including degenerate transitions.
+The same calculation with `seed` in place of `qs` and `symtype=ISO` in
+`param` gives the same spectral weight and susceptibility.
 
 The operator options take associations with distinct names matching
 `[A-Za-z][A-Za-z0-9_]*`. Use exact SNEG expressions. For a pair `A-B`
@@ -513,16 +515,17 @@ $\langle j|A|i\rangle^*\langle j|B|i\rangle$.
   `"A" -> d[CR,UP]`, `"Hole" -> d[AN,DO]` gives the anomalous propagator
   with `specd=A-Hole`.
 - `"Triplets"` (`spect`) takes the $q=0$ component of a rank-one spin
-  tensor for `QS` and `SPSU2`. For `QSZ`, `SPU1`, `QSZ4` and `SPZ4`,
-  supply the actual transverse operator, e.g. `spinx[d[]]` or
-  `spinplus[d[]]`, with $\Delta\mathrm{SSZ}=\pm2$ and no charge transfer
-  when `Q` is conserved. No spherical-component prefactor is applied.
+  tensor for `ISO`, `ISO2`, `QS` and `SPSU2`. For `ISOSZ`, `QSZ`, `SPU1`,
+  `QSZ4` and `SPZ4`, supply the actual transverse operator, e.g.
+  `spinx[d[]]` or `spinplus[d[]]`, with $\Delta\mathrm{SSZ}=\pm2$.
+  No spherical-component prefactor is applied. The operator must preserve
+  `Q` when present and be an isospin singlet when `II` is present.
 
-AutoSym rejects `"Triplets"` for `ISO`, `ISO2` and `ISOSZ`. The tested
-version-9 solver uses a unit spin-response trace factor in these types.
-The required factor is $(2I+1)(2S_{\rm bra}+1)/3$ for `ISO` and `ISO2`,
-and $2I+1$ for `ISOSZ`. It depends on the multiplets at each iteration.
-Use `QS` for the first two or `QSZ` for `ISOSZ` to compute spin spectra.
+For `ISO`, `ISO2` and `ISOSZ`, use an `nrg` build that passes
+`Tests/NRGSolver.wl`. The solver must include the spin-response trace
+factor $(2I+1)(2S_{\rm bra}+1)/3$ for `ISO` and `ISO2`, and $2I+1$ for
+`ISOSZ`. These factors depend on the multiplets at each iteration and
+do not enter the exported reduced matrix elements.
 
 ## Discrete transformations and Andreev qubits
 
@@ -630,7 +633,8 @@ absolute energies and thermal charge fluctuations with direct SNEG
 calculations, including polarized chains, complex pairing and both
 isospin sign conventions. It also checks negative-, zero- and
 positive-frequency FDM weights and the first four Matsubara values
-against direct Lehmann sums, including mixed and anomalous correlators.
+against direct Lehmann sums, including spin responses in both isospin
+gauges, mixed correlators and anomalous propagators.
 
 ```sh
 math -noinit -noprompt -script Tests/NRGSolver.wl

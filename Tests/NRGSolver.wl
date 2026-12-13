@@ -94,11 +94,12 @@ check[type_, h_, levels_, ends_, chain_, tables_, steps_, polarized_:False] := M
     "ISO" | "ISO2", AppendTo[spectra, {"corr","Qsq-Qsq",scalars["Qsq"],scalars["Qsq"]}],
     "ISOSZ" | "U1" | "SU2" | "P",
       scalars["Sz"] = spinz[level];
-      AppendTo[spectra, {"corr","Sz-Sz",spinz[level],spinz[level]}],
-    _,
-      spin = Switch[type, "QS" | "SPSU2", spinz[level], "QSZ" | "SPU1", spinplus[level], _, spinx[level]];
-      triplets["S"] = spin;
-      AppendTo[spectra, {"spin","S-S",spin,spin}]];
+      AppendTo[spectra, {"corr","Sz-Sz",spinz[level],spinz[level]}]];
+  If[MemberQ[seed["QuantumNumbers"], "SS" | "SSZ"],
+    spin = Which[MemberQ[seed["QuantumNumbers"], "SS"], spinz[level],
+      MemberQ[{"QSZ","SPU1"}, type], spinplus[level], True, spinx[level]];
+    triplets["S"] = spin;
+    AppendTo[spectra, {"spin","S-S",spin,spin}]];
   requests[prefix_] := StringRiffle[Cases[spectra, {prefix,pair_,_,_} :> pair]];
   If[!AssociationQ[seed] || ExportNRGData[file["data"], seed, tables,
       "Lambda" -> 3, "Discretization" -> "Y", "z" -> 3/4, "BandRescale" -> 3/2,

@@ -6,8 +6,8 @@ ExportNRGData::real = "Expected a finite real number representable in double pre
 ExportNRGData::names = "Supply associations of operators with distinct names starting with an ASCII letter and containing only letters, digits and underscores.";
 ExportNRGData::scalar = "Operator `1` must be a Hermitian scalar of the selected symmetry.";
 ExportNRGData::doublet = "Operator `1` must have the fermion transfers for `2` and be the highest component of every SU(2) doublet. For U1, SU2 and P specify the field explicitly.";
-ExportNRGData::triplet = "Operator `1` must be the m=0 spin vector component for QS or SPSU2, or a transverse operator for QSZ, SPU1, QSZ4 or SPZ4.";
-ExportNRGData::spin = "Triplet spectra are unavailable for `1`. For ISO or ISO2 choose QS, for ISOSZ choose QSZ. Use Scalars for symmetry-preserving spin components.";
+ExportNRGData::triplet = "Operator `1` must be the m=0 spin vector component for SS or a transverse operator for SSZ, with zero charge transfer and isospin rank zero where applicable.";
+ExportNRGData::spin = "Triplet spectra require an SS or SSZ label, absent in `1`. Use Scalars for symmetry-preserving spin components.";
 
 (* Convert only at the data boundary. In particular subtract the ground
    energy before rounding, even for a large constant offset in H. *)
@@ -70,7 +70,7 @@ nrgPairs[seed_, labels_, tag_:"d"] := Module[{mod4, allowed},
   mod4 = MemberQ[{"QSZ4","SPZ4"}, seed["SymmetryType"]];
   allowed[label_, diff_] := If[tag === "d",
     Switch[label, "Q", diff == 1, "P", diff != 0, "SSZ" /; mod4, OddQ[diff], _, Abs[diff] == 1],
-    If[label === "Q", diff == 0, Abs[diff] == 2 || (!mod4 && diff == 0)]];
+    If[MemberQ[{"Q","II"}, label], diff == 0, Abs[diff] == 2 || (!mod4 && diff == 0)]];
   Select[Tuples[Range[Length[labels]], 2], And @@ MapThread[allowed,
     {seed["QuantumNumbers"], labels[[First[#]]] - labels[[Last[#]]]}] &]
 ];
@@ -101,11 +101,12 @@ nrgDoublet[seed_, op_] := Module[{level = asLevel[op], labels = seed["QuantumNum
 (* Quantum-number differences alone do not determine tensor rank. Keep
    one fixed SU(2) component across all sectors and all named operators
    so that mixed correlators use consistent phases and normalization. *)
-nrgComponentQ["s", b_] := AllTrue[b["Ranks"], zeroQ] &&
+nrgComponentQ["s", _, b_] := AllTrue[b["Ranks"], zeroQ] &&
   AllTrue[Flatten[b["Matrix"] - ConjugateTranspose[b["Matrix"]]], zeroQ];
-nrgComponentQ["d", b_] := AllTrue[Join[b["Ranks"], b["Component"]], # == 1/2 &];
-nrgComponentQ["t", b_] := If[b["Ranks"] === {}, b["Bra"] != b["Ket"],
-  b["Ranks"] === {1} && b["Component"] === {0}];
+nrgComponentQ["d", _, b_] := AllTrue[Join[b["Ranks"], b["Component"]], # == 1/2 &];
+nrgComponentQ["t", qn_, b_] := If[MemberQ[qn, "SS"],
+  b["Ranks"] === If[MemberQ[qn, "II"], {0,1}, {1}] && AllTrue[b["Component"], zeroQ],
+  AllTrue[b["Ranks"], zeroQ] && b["Bra"] != b["Ket"]];
 
 nrgObservables[seed_, labels_, sizes_, pairs_, scalars_, doublets_, triplets_] := Module[
   {type = seed["SymmetryType"], groups = {scalars,doublets,triplets}, names, allowed, make},
@@ -114,10 +115,7 @@ nrgObservables[seed_, labels_, sizes_, pairs_, scalars_, doublets_, triplets_] :
   If[!DuplicateFreeQ[names] || !AllTrue[names,
       StringQ[#] && StringMatchQ[#, RegularExpression["[A-Za-z][A-Za-z0-9_]*"]] &],
     Message[ExportNRGData::names]; Throw[$Failed, invalid]];
-  (* In the checked version-9 solver, ISO/ISO2 and ISOSZ inherit a unit
-     spin trace factor. The missing multiplicities are shell dependent
-     and cannot be absorbed into the seed reduced matrix elements. *)
-  If[Length[triplets] > 0 && !MemberQ[{"QS","SPSU2","QSZ","SPU1","QSZ4","SPZ4"}, type],
+  If[Length[triplets] > 0 && FreeQ[seed["QuantumNumbers"], "SS" | "SSZ"],
     Message[ExportNRGData::spin, type]; Throw[$Failed, invalid]];
   allowed["s"] = Table[{i,i}, {i, Length[sizes]}];
   allowed["d"] = pairs;
@@ -126,7 +124,7 @@ nrgObservables[seed_, labels_, sizes_, pairs_, scalars_, doublets_, triplets_] :
     op = If[tag === "d", nrgDoublet[seed, input], input];
     blocks = If[op === $Failed, $Failed, ReducedMatrixElements[seed, op]];
     If[blocks === $Failed || !AllTrue[blocks, MemberQ[allowed[tag], {#["Bra"],#["Ket"]}] &&
-        nrgComponentQ[tag, #] &],
+        nrgComponentQ[tag, seed["QuantumNumbers"], #] &],
       Switch[tag, "s", Message[ExportNRGData::scalar, name],
         "d", Message[ExportNRGData::doublet, name, type], "t", Message[ExportNRGData::triplet, name]];
       Throw[$Failed, invalid]];
