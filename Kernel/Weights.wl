@@ -41,29 +41,38 @@ SymmetryAdaptedBasis[result_Association, OptionsPattern[]] := Catch[Block[{BASIS
   <|"Levels" -> levels, "FockStates" -> states, "Blocks" -> blocks|>
 ]], invalid];
 
-SelectionRules[basis_Association, op_] := Block[{BASIS}, Module[
-  {mat, v, m},
+operatorMatrix[basis_, op_] := Block[{BASIS},
   makebasis[basis["Levels"]];
   If[!AllTrue[Cases[op, x_?operatorQ[___], {0, Infinity}],
       TrueQ[fermionQ[Head[#]]] && TrueQ[goodopQ[#]] &],
     Message[SelectionRules::op]; Return[$Failed]];
-  mat = matrixrepresentationvcsparse[op, basis["FockStates"]];
+  matrixrepresentationvcsparse[op, basis["FockStates"]]
+];
+
+SelectionRules[basis_Association, op_] := Module[
+  {mat = operatorMatrix[basis, op], v, m},
+  If[mat === $Failed, Return[$Failed]];
   v = Lookup[basis["Blocks"], "Vectors"];
   Flatten[Last[Reap[Do[
     m = Simplify[restrict[v[[i]], mat, v[[j]]]];
     If[!AllTrue[Flatten[m], zeroQ], Sow[<|"Bra" -> i, "Ket" -> j, "Matrix" -> m|>]],
     {i, Length[v]}, {j, Length[v]}]]], 1]
-]];
+];
 
 (* A vector is highest weight iff every projection of every generator
    onto a positive-root neighbor vanishes. No phase convention for ladder
    operators is needed, including when a multiplet occurs several times. *)
 Options[IrrepDecomposition] = Options[SymmetryAdaptedBasis];
 IrrepDecomposition[result_Association, opts:OptionsPattern[]] := Catch[Block[{BASIS}, Module[
-  {basis, blocks, states, matrices, simple, positive, rho, weights, records,
-   v, higher, raised, copies, lambda, labels, dim, tol = 10^-12, multiplets},
-  basis = SymmetryAdaptedBasis[result, opts];
+  {basis = SymmetryAdaptedBasis[result, opts]},
   If[basis === $Failed, Return[$Failed]];
+  (Append[KeyDrop[#, "Vectors"], "States" -> Expand[#["Vectors"] . basis["FockStates"]]] &) /@
+    highestWeights[result, basis]
+]], invalid];
+
+highestWeights[result_, basis_] := Module[
+  {blocks, states, matrices, simple, positive, rho, weights, records,
+   v, higher, raised, copies, lambda, labels, dim, tol = 10^-12, multiplets},
   blocks = basis["Blocks"];
   states = basis["FockStates"];
   makebasis[basis["Levels"]];
@@ -93,10 +102,10 @@ IrrepDecomposition[result_Association, opts:OptionsPattern[]] := Catch[Block[{BA
         Message[IrrepDecomposition::roots]; Throw[$Failed, invalid]]];
     Sow[<|"Parity" -> blocks[[i]]["Parity"], "HighestWeight" -> blocks[[i]]["Weight"],
       "DynkinLabels" -> Round[labels], "Dimension" -> Round[dim],
-      "Multiplicity" -> Length[copies], "States" -> Expand[copies . states]|>],
+      "Multiplicity" -> Length[copies], "Vectors" -> copies|>],
     {i, Length[blocks]}]];
   multiplets = Flatten[Last[records], 1];
   If[Total[(#["Dimension"] #["Multiplicity"] &) /@ multiplets] != Length[states],
     Message[IrrepDecomposition::roots]; Throw[$Failed, invalid]];
   multiplets
-]], invalid];
+];

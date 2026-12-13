@@ -262,6 +262,72 @@ the full basis has $2^M$ vectors of length $2^M$. Calls restore SNEG's
 `BASIS`; use `makebasis[b["Levels"]]` before applying other SNEG operators
 to the returned `vc` states.
 
+### Multiplets and reduced matrix elements
+
+For products of $\mathrm{SU}(2)$ and $\mathrm{U}(1)$, `MultipletBasis` builds
+all magnetic projections from the highest weights. The optional
+`"Hamiltonian" -> H` diagonalizes only the copies of each irrep. For example,
+the two Anderson singlets mix through a $2\times2$ matrix with diagonal
+entries $U/2,0$ and off-diagonal magnitude $2|V|$:
+
+```wl
+ha = AndersonZBW[d[], f[], 3, 1];
+mb = MultipletBasis[r0, "Hamiltonian" -> ha];
+ms = mb["Multiplets"];
+SelectFirst[ms, #["Spins"] == {0,0} &]["Energies"]
+(* {(3-Sqrt[73])/4, (3+Sqrt[73])/4} *)
+SelectFirst[ms, #["Spins"] == {1/2,1/2} &]["Energies"]
+(* {-1/2, 2} *)
+creation = ReducedMatrixElements[mb, d[CR,UP]];
+{Length[creation], Union[Lookup[creation, "Ranks"]]}
+(* {6, {{1/2, 1/2}}} *)
+```
+
+In each multiplet, `"Spins"` lists the $j$ values in simple-root order.
+Inspect `mb["Jz"]` and `mb["JPlus"]` to identify the physical generators.
+`"Charges"` gives eigenvalues in the sign and normalization of `mb["Center"]`.
+`"Projections"` lists the tuples of magnetic quantum numbers in descending
+order. `ms[[i]]["Vectors"][[p,a]]` gives the ket coefficients for projection
+`p` and copy `a` of multiplet `i` in `mb["FockStates"]` order. With an exact algebraic
+Hamiltonian, `"Energies"` lists one energy per copy in ascending order.
+AutoSym checks every generated ket against the full Hamiltonian, including
+the projections omitted from the diagonalization.
+
+`ReducedMatrixElements` returns nonzero blocks with `"Bra"` and `"Ket"`
+indexing `ms`, tensor `"Ranks"` $K$, `"Component"` $q$, and a `"Matrix"`
+$R^{Kq}$ on the copy indices. With $r$ spin factors the convention is
+
+$$
+\langle j_b m_b,\mu|O|j_k m_k,\nu\rangle =
+\sum_{K,q} R^{Kq}_{\mu\nu}
+\prod_{\ell=1}^{r}
+\langle j_{k\ell} m_{k\ell}; K_\ell q_\ell | j_{b\ell} m_{b\ell}\rangle .
+$$
+
+The ket couples to the operator to give the bra, with no additional
+dimension factor. An irreducible tensor component gives just one $(K,q)$.
+For a sum of components the code resolves them by Clebsch–Gordan
+orthogonality. For an invariant Hamiltonian the blocks are scalar in all
+spin factors and diagonal in the copy indices when using its energy basis.
+
+The ladder phase defaults to a positive first nonzero matrix element, scanning
+rows then columns with the first mode counted as the low bit for this scan.
+For `{d[], f[]}` this gives $I_+=I_{d,+}-I_{f,+}$. The one-channel convention
+in NRG Ljubljana (`nrginit/hamiltonian.m`, `def1ch`) uses the opposite sign.
+Multiply just the isospin ladder by $-1$ to obtain its Nambu spinor:
+
+```wl
+phases = If[Expand[# - isospinz[d[]] - isospinz[f[]]] === 0, -1, 1] & /@ mb["Jz"];
+iso = MultipletBasis[r0, "LadderPhases" -> phases];
+spinor = {d[CR,UP], d[CR,DO], -d[AN,DO], d[AN,UP]};
+SameQ @@ (Lookup[ReducedMatrixElements[iso, #], "Matrix"] & /@ spinor)
+(* True *)
+```
+
+`"LadderPhases"` takes one exact unit-modulus factor per simple root.
+When comparing reduced matrices from different calculations, also match
+the order, phases and possible rotations of degenerate copies.
+
 ## Discrete transformations and Andreev qubits
 
 ```wl

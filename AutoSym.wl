@@ -23,6 +23,10 @@ IrrepDecomposition::usage =
   "IrrepDecomposition[result] returns irreducible multiplets, multiplicities and highest-weight SNEG states for a small fermion Fock space.";
 SelectionRules::usage =
   "SelectionRules[basis, op] returns nonzero blocks of a SNEG operator between the weight spaces of a SymmetryAdaptedBasis.";
+MultipletBasis::usage =
+  "MultipletBasis[result] constructs complete orthonormal multiplets and normalized ladders for a fermionic U(1) and SU(2) product algebra. \"Hamiltonian\" -> H diagonalizes H on the copy indices of each multiplet. \"LadderPhases\" specifies exact phase factors multiplying JPlus in simple-root order. The default \"MaxModes\" is 8.";
+ReducedMatrixElements::usage =
+  "ReducedMatrixElements[basis, op] resolves a SNEG operator in a MultipletBasis into tensor ranks and components. Each reduced matrix acts on the multiplicity indices and multiplies the ket-operator-bra Clebsch-Gordan coefficients.";
 
 Begin["`Private`"];
 
@@ -32,6 +36,7 @@ Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "LieAlgebra.wl"}]];
 Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "Enhancements.wl"}]];
 Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "Discrete.wl"}]];
 Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "Weights.wl"}]];
+Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "Multiplets.wl"}]];
 
 End[];
 EndPackage[];

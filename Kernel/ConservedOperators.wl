@@ -131,6 +131,13 @@ spectralCounts[p_, e_] := Module[{factors, degrees},
   {Total[degrees], degrees . (Last /@ factors)^2}
 ];
 
+(* Simplify hopping phases before taking determinants or eigenvectors. *)
+algebraicFockMatrix[h_, states_] := Module[{m = matrixrepresentationvcsparse[h, states]},
+  If[!AllTrue[DeleteDuplicates[m["NonzeroValues"]], NumericQ[#] && TrueQ[Element[#, Algebraics]] &],
+    Return[$Failed]];
+  Map[RootReduce[ExpToTrig[#]] &, m, {2}]
+];
+
 Options[CommutantDimensions] = {"MaxModes" -> 8};
 CommutantDimensions[h_, levels_List, OptionsPattern[]] := Catch[Block[{BASIS}, Module[
   {data = modeData[levels, {}], limit = OptionValue["MaxModes"], n, states, sectors,
@@ -140,11 +147,8 @@ CommutantDimensions[h_, levels_List, OptionsPattern[]] := Catch[Block[{BASIS}, M
   majoranaTerms[h, data];
   states = If[n == 0, {vc[]}, nonebasisvc[data["Levels"]][[1,2]]];
   sectors = GatherBy[states, EvenQ[Total[List @@ #]] &];
-  characteristic[block_] := Module[{m = matrixrepresentationvcsparse[h, block]},
-    If[!AllTrue[DeleteDuplicates[m["NonzeroValues"]], NumericQ[#] && TrueQ[Element[#, Algebraics]] &],
-      Message[CommutantDimensions::input, limit]; Throw[$Failed, invalid]];
-    (* Simplify hopping phases before taking the determinant. *)
-    m = Map[RootReduce[ExpToTrig[#]] &, m, {2}];
+  characteristic[block_] := Module[{m = algebraicFockMatrix[h, block]},
+    If[m === $Failed, Message[CommutantDimensions::input, limit]; Throw[$Failed, invalid]];
     Collect[CharacteristicPolynomial[Normal[m], e], e, RootReduce]
   ];
   polynomials = PadRight[characteristic /@ sectors, 2, 1];
