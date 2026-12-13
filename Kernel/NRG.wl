@@ -156,7 +156,7 @@ NRGSeed[match_Association, OptionsPattern[]] := Catch[Block[{BASIS}, Module[
   levels = match["Levels"];
   states = nonebasisvc[levels][[1,2]];
   highest = nrgHighest[match, states];
-  basis = Join[KeyTake[match, {"SymmetryType","QuantumNumbers","Channels","IsospinSigns"}],
+  basis = Join[KeyTake[match, {"SymmetryType","QuantumNumbers","Channels","Chain","Polarized","IsospinSigns"}],
     assembleMultiplets[levels, states, highest, match["Jz"], match["JPlus"],
       match["Center"], match["Hamiltonian"]]];
   Append[basis, "FBlocks" -> (boundaryBlocks[basis, #] & /@ match["Channels"])]

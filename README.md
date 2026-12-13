@@ -402,9 +402,68 @@ for the zero-based channel and operator numbers in `nrginit/initial.m`.
 `U1` and `SU2` have separate up and down creation slots, in that order.
 `P` has creation down, creation up, annihilation down, annihilation up.
 The other types use one slot: spin projections are distinguished by the
-sector labels or related by Clebsch–Gordan coefficients. The seed is an
-in-memory result; writing a solver `data` file also requires the Wilson
-coefficients and run-specific energy rescaling.
+sector labels or related by Clebsch–Gordan coefficients.
+
+### Running the seed in NRG Ljubljana
+
+`ExportNRGData[file, seed, tables]` writes a version-9 `data` file for
+[NRG Ljubljana](https://github.com/rokzitko/nrgljubljana). For the `ISO`
+seed above, add two sites with hoppings $1/2$ and $1/3$ and measure the
+impurity charge fluctuation $(n_d-1)^2$. These are explicit finite-chain
+coefficients chosen for a comparison with exact diagonalization. All 256
+states fit within the truncation limit.
+
+```wl
+run = CreateDirectory[];
+ExportNRGData[FileNameJoin[{run, "data"}], seed, <|"Xi" -> {{1/2,1/3}}|>,
+  "Scalars" -> <|"Qsq" -> isozsq[d[]]|>];
+Export[FileNameJoin[{run, "param"}],
+  "[param]\nsymtype=ISO\nLambda=2\nkeep=512\nops=Qsq\n", "Text"];
+run
+```
+
+Run `nrg` directly in this directory. With a build supporting `ISO` on
+`PATH`, the following returns the final shell temperature and
+$\langle(n_d-1)^2\rangle$ from `custom`:
+
+```wl
+solver = RunProcess[{"nrg"}, ProcessDirectory -> run];
+{solver["ExitCode"], FileExistsQ[FileNameJoin[{run, "DONE"}]]}
+(* {0, True} *)
+Last[Import[FileNameJoin[{run, "custom"}], "Table"]]
+(* {0.5100697233, 0.2394489446} *)
+```
+
+The seed contains site zero and its couplings. Supply the continuation in
+the same energy units as $H$. Column $j=1,\ldots,N_{\max}$ of each matrix
+specifies the terms added at step $j$:
+
+| Key | Coefficient and operator in each channel |
+|---|---|
+| `"Xi"` (required) | Real $\xi_{j-1}$ multiplying $\sum_\sigma(f^\dagger_{j-1,\sigma}f_{j,\sigma}+\mathrm{H.c.})$ |
+| `"Zeta"` | Real $\zeta_j$ multiplying $n_j-1$; zero for `"ParticleHoleSymmetric"` |
+| `"Delta"` | $\Delta_j f^\dagger_{j,\uparrow} f^\dagger_{j,\downarrow}+\mathrm{H.c.}$, as in `bcs[delta, f[j]]`; requires `"Superconducting"` for nonzero pairing |
+
+Omitted tables are zero. Use one row per channel in `ends` order and
+1 to 999 columns. With `"Polarized" -> True`, supply all spin-up rows
+followed by all spin-down rows for `"Xi"` and `"Zeta"`; the on-site term
+is then $\sum_\sigma\zeta_{j\sigma}(n_{j\sigma}-1/2)$. Singlet `"Delta"`
+still has one row per channel. The exporter accepts numerical coefficients,
+including complex pairing, and writes double-precision data. `"Scalars"`
+accepts exact Hermitian operators invariant under the selected symmetry.
+Use names starting with a letter and containing only ASCII letters, digits
+and underscores. Invalid inputs return `$Failed` before writing the file.
+
+Use the seed's `symtype` and `polarized` in `param`, with `Ninit=0`,
+`tri=old`, `substeps=false`, `absolute=false` and
+`data_has_rescaled_energies=true`. Match the export options `"Lambda"`,
+`"z"`, `"Discretization"` and `"BandRescale"` to `Lambda`, `z`,
+`discretization` and `bandrescale` (defaults `2`, `1`, `"Z"` and `1`).
+For $D=\texttt{bandrescale}$, the seed excitations are divided by
+$\omega_0=D A_\Lambda\Lambda^{3/2-z}$, where
+$A_\Lambda=(1-\Lambda^{-1})/\log\Lambda$ for `Z` or `C` and
+$A_\Lambda=(1+\Lambda^{-1})/2$ for `Y`. The `e` block stores the
+unscaled ground energy. The solver rescales each added Wilson term.
 
 ## Discrete transformations and Andreev qubits
 
@@ -503,6 +562,17 @@ Run the suite from the AutoSym directory:
 
 ```sh
 math -noinit -noprompt -script Tests/Run.wl
+```
+
+The optional solver test needs a version-9 `nrg` built with `SYM_ALL=ON`.
+It uses `nrg` on `PATH` or the absolute path in `NRG_EXECUTABLE`. For all
+12 supported types it compares the untruncated, projection-resolved
+absolute energies and thermal charge fluctuations with direct SNEG
+calculations, including polarized chains, complex pairing and both
+isospin sign conventions.
+
+```sh
+math -noinit -noprompt -script Tests/NRGSolver.wl
 ```
 
 `Examples/Models.wl` supplies the atom, normal and superconducting Anderson
