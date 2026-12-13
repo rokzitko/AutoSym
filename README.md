@@ -123,12 +123,37 @@ Sort[Lookup[#, {"Value", "Dimension"}] & /@ scan["Enhancements"]]
 (* {{-12, 21}, {0, 12}, {4, 13}} *)
 ```
 
-The exchange convention is $-J\,\mathbf S_1\cdot\mathbf S_2$. The scan takes
-one real polynomial parameter, with the other coefficients fixed to exact
-numbers. A nonzero maximal minor bounds the candidate set; the full matrix
-is evaluated at each real root. This detects increases in the **dimension**
-of the continuous symmetry algebra. Classify each point by substituting
-into the Hamiltonian before calling `FindSymmetries`.
+The exchange convention is $-J\,\mathbf S_1\cdot\mathbf S_2$. With one real
+parameter, a nonzero maximal minor bounds the candidate set; the full
+constraint matrix is evaluated at each real root. To vary several
+parameters simultaneously, pass a list:
+
+```wl
+family = HundZBW[dots, bath, u, j, 1];
+plane = FindSymmetryEnhancements[family, Join[dots, bath], {u,j}];
+plane["Enhancements"]
+```
+
+| Condition | Dimension | Algebra at a representative point |
+|---|---:|---|
+| Generic | 9 | $\mathfrak{su}(2)^{\oplus 3}$ |
+| $J=0$, $U\ne 0$ | 12 | $\mathfrak{su}(2)^{\oplus 4}$ |
+| $3J=4U$, $U\ne 0$ | 13 | $\mathfrak{su}(2)\oplus\mathfrak{usp}(4)$ |
+| $J=-4U$, $U\ne 0$ | 21 | $\mathfrak{so}(7)$ |
+| $U=J=0$ | 64 | $\mathfrak{u}(8)$ |
+
+The multi-parameter search branches on whether a polynomial pivot vanishes
+**before** dividing by it. It checks feasibility over the reals and combines
+regions with the same dimension. Each entry has a Boolean `"Condition"` and
+a `"Dimension"`; the default `"GenericDimension"` applies elsewhere.
+Intersections are assigned their own dimension. `"MaxBranches" -> 256`
+limits the number of cases before grouping; exceeding it returns `$Failed`.
+
+Both searches require polynomial dependence on the listed real parameters,
+with other coefficients fixed to exact numbers. They detect changes in the
+**dimension** of the continuous algebra. Equal dimensions can correspond
+to different conserved quantities. Classify a point by substituting into the
+Hamiltonian before calling `FindSymmetries`.
 
 ## Many-body states and selection rules
 
@@ -212,6 +237,30 @@ The two generators can be chosen as $S^z_{\rm tot}$ and $Q$ above.
 On the electron operators $\eta$ acts as $\exp[i\pi(Q+S^z_{\rm tot})]$.
 The tests also check energy-reflected bath pairs and the gauge equivalence
 under $\phi\mapsto\phi+2\pi$.
+
+The two-parameter scan at $\phi=\pi$ resolves an additional **ZBW** symmetry:
+
+```wl
+snegrealconstants[wn];
+hsPi = AndreevSpinZBW[d[], leads, 2, 1, 1, wn, ws, Pi];
+FindSymmetryEnhancements[hsPi, junction, {wn,ws}]["Enhancements"]
+```
+
+At $W_N=0$, $W_S=s\Delta$ with $s=\pm1$, define the lead combination
+orthogonal to the hybridization and a fermion built from it:
+
+$$
+a_\sigma=\frac{e^{i\pi/4}f_{L\sigma}-e^{-i\pi/4}f_{R\sigma}}{\sqrt{2}},
+\qquad
+\chi_s=\frac{a_\uparrow-s a_\downarrow^\dagger}{\sqrt{2}}.
+$$
+
+The pairing and direct tunnelling contributions to $[H,\chi_s]$ cancel.
+The dot Hamiltonian commutes with $\chi_s$ at any gate voltage. At $\nu=1$
+the conserved occupation $\chi_s^\dagger\chi_s$ supplies a third generator
+alongside $Q$ and $S^z_{\rm tot}$. The zero mode itself changes fermion
+parity and pairs the even and odd spectra. This argument uses a single
+zero-energy orbital in each lead.
 
 ## Regression models
 

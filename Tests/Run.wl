@@ -6,7 +6,7 @@ Get[FileNameJoin[{root, "Examples", "Models.wl"}]];
 snegfermionoperators[d, f];
 snegspinlessfermionoperators[c];
 snegspinoperators[{s, 1/2}];
-snegrealconstants[u, v, x, j, phi, wn, ws];
+snegrealconstants[u, v, x, y, j, gap, phi, wn, ws, lambda, tau];
 snegcomplexconstants[z];
 
 summary[r_Association] := Lookup[r, {"Dimension", "Rank", "LieAlgebra"}];

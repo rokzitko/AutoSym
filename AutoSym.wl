@@ -6,7 +6,7 @@ FindSymmetries::usage =
 ConservedQ::usage =
   "ConservedQ[H, op] tests the full SNEG commutator [H,op] for exact vanishing.";
 FindSymmetryEnhancements::usage =
-  "FindSymmetryEnhancements[H, levels, x] finds all real rank drops for a polynomial one-parameter family with exact numerical coefficients.";
+  "FindSymmetryEnhancements[H, levels, x] finds the real enhancement points of a polynomial family. FindSymmetryEnhancements[H, levels, {x,y,...}] gives disjoint conditions for enhanced dimensions, with at most \"MaxBranches\" (default 256) cases in the elimination.";
 FindDiscreteSymmetries::usage =
   "FindDiscreteSymmetries[H, levels] finds mode permutations, particle-hole exchanges and fourth-root rephasings, including antiunitary operations. \"MaxNodes\" -> 100000 bounds the search.";
 DiscreteSymmetryElements::usage =

@@ -108,3 +108,16 @@ VerificationTest[
      And @@ Flatten[Table[Expand[komutator[q, qp[a]] + a qp[a]/2] === 0,
        {qp, {up, down}}, {a, {-1,1}}]]}],
   {True, True}, TestID -> "Spin qubit beyond ZBW: reflected energy pairs and QP channel charges"]
+
+VerificationTest[
+  Module[{dark, h, field, tuned},
+    (* Lead combination orthogonal to the hybridization at phi=Pi. *)
+    dark[a_] := ((1+I) f[AN,-1,a] - (1-I) f[AN,1,a])/2;
+    h = Expand[ExpToTrig[AndreevSpinZBW[d[], leads, u, gap, v, 0, ws, Pi, 1+x]]];
+    Table[field = (dark[UP] - sign conj[dark[DO]])/Sqrt[2];
+      tuned = h /. ws -> sign gap;
+      {Expand[nc[conj[field], field] + nc[field, conj[field]]], Expand[nc[field, field]],
+       ConservedQ[tuned, field], ConservedQ[tuned, nc[conj[field], field]],
+       Expand[komutator[h, field]] =!= 0}, {sign, {-1,1}}]],
+  ConstantArray[{1, 0, True, True, True}, 2],
+  TestID -> "Spin qubit ZBW zero mode at W_S=+/-gap, including arbitrary detuning"]
