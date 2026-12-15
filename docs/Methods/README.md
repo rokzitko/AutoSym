@@ -383,3 +383,105 @@ weight. A missing factor of two in either SU(2) contraction would spoil
 the sum. A wrong relative phase could still pass. The
 [reconstruction test](../../Tests/Multiplets.wlt) therefore compares
 the entire operator matrix in the occupation basis.
+
+## Operator multiplets and correlator identities
+
+`OperatorMultiplets` lets the algebra act by commutators on all operators
+of chosen support levels, through a Majorana degree (default two), and
+splits this space into irreducible multiplets. At the Spin(7) point
+$J=-4U$ of the Hund cluster the dot fields form the spinor, and the dot
+bilinears the vector and adjoint representations:
+
+```wl
+r7 = FindSymmetries[hh /. j -> -12, Join[dots, bath]];
+om = OperatorMultiplets[r7, dots];
+Lookup[om["Multiplets"], {"Parity", "Dimension", "Multiplicity", "Degrees"}]
+(* {{-1, 8, 1, {1}}, {1, 7, 1, {2}}, {1, 21, 1, {2}}} *)
+```
+
+`CorrelatorSignature[om, A, B]` expands $A$ and $`B^\dagger`$ in the
+multiplet components. For each contributing multiplet it returns a matrix
+on the copy indices; `CorrelatorSignature[om, A]` takes $`B=A^\dagger`$.
+The orbital spin difference, the symmetric interorbital hopping and the
+interorbital singlet pair are three components of the vector:
+
+```wl
+pair = nc[d[CR,1,UP], d[CR,2,DO]] - nc[d[CR,1,DO], d[CR,2,UP]];
+probes = {spinz[d[1]] - spinz[d[2]],
+  Sum[nc[d[CR,1,s], d[AN,2,s]] + nc[d[CR,2,s], d[AN,1,s]], {s, {UP, DO}}]/2,
+  (pair + conj[pair])/2, spinz[d[1]] + spinz[d[2]]};
+CorrelatorSignature[om, #] & /@ probes
+(* {<|2 -> {{1}}|>, <|2 -> {{1}}|>, <|2 -> {{1}}|>, <|3 -> {{1}}|>} *)
+CorrelatorSignature[om, First[probes], Last[probes]]
+(* <||> *)
+```
+
+Write $`A=\sum_{\lambda pa}\alpha^\lambda_{pa}E^\lambda_{pa}`$, where $p$
+labels the component and $a$ the copy of multiplet $\lambda$, and expand
+$`B^\dagger`$ with coefficients $`\beta^\lambda_{pa}`$. If a Hamiltonian
+$`H'`$ and a density matrix $\rho$ commute with every generator, Schur's
+lemma gives
+
+```math
+\langle\langle A;B\rangle\rangle=\sum_\lambda\sum_{a,b}S^\lambda_{ab}M^\lambda_{ab},
+\qquad S^\lambda_{ab}=\sum_p\alpha^\lambda_{pa}\bigl(\beta^\lambda_{pb}\bigr)^* .
+```
+
+The matrices $`M^\lambda`$ depend on $`H'`$, $\rho$ and the kind of
+correlator, retarded, Matsubara, static or equal-time, but not on $A$ or
+$B$. Equal signatures therefore imply equal correlators at every frequency
+and temperature, and an empty signature a vanishing one. Here the three
+susceptibilities coincide, and the staggered and total orbital spins do
+not mix. Different signatures leave the correlators unrelated by this
+group; a discrete symmetry can still relate them. The identity component
+of an operator is dropped. It does not affect commutator Green's functions
+or connected correlations, but it does change $`\langle AB\rangle`$.
+
+$`H'`$ is typically the cluster together with its bath. The generators
+found for a cluster must be [extended into the reservoir](../Research/README.md#extend-a-cluster-into-a-reservoir)
+before the identities apply there, and the preparation must be
+[invariant](../Research/README.md#a-response-equality-needs-an-ensemble),
+for example a Gibbs state of $`H'`$. For the zero-bandwidth Hund cluster
+itself the [regression suite](../../Tests/OperatorMultiplets.wlt) confirms
+the identities by Lehmann sums from a full diagonalization.
+
+A multiplet can occur several times, also at different degrees. The
+generators have identical matrices on the components of every copy, so
+the copy index carries the remaining freedom. On the symmetric Anderson
+dot, the field and the composite operator
+$`F_\sigma=d_\sigma(n_{\bar\sigma}-1/2)=[d_\sigma,H_{\mathrm{int}}]/U`$
+of the equation of motion are two copies of one $(2,2)$ multiplet:
+
+```wl
+odd = OperatorMultiplets[r0, {d[]}, 3, "Parity" -> -1];
+Lookup[odd["Multiplets"], {"Dimension", "Multiplicity", "Degrees"}]
+(* {{4, 2, {1, 3}}} *)
+fUp = nc[d[AN,UP], number[d[], DO] - 1/2];
+fDo = nc[d[AN,DO], number[d[], UP] - 1/2];
+{CorrelatorSignature[odd, fUp, d[CR,UP]], CorrelatorSignature[odd, fDo, d[CR,DO]]}
+(* {<|1 -> {{0, 0}, {-1, 0}}|>, <|1 -> {{0, 0}, {-1, 0}}|>} *)
+CorrelatorSignature[odd, fUp] === CorrelatorSignature[odd, conj[fDo]]
+(* True *)
+```
+
+The mixed propagator $`\langle\langle F_\sigma;d_\sigma^\dagger\rangle\rangle`$
+is the same off-diagonal element of $M$ for both spins. The
+particle-hole rotation in the isospin factor also equates
+$`\langle\langle F_\uparrow;F_\uparrow^\dagger\rangle\rangle`$ with
+$`\langle\langle F_\downarrow^\dagger;F_\downarrow\rangle\rangle`$.
+
+Every support operator must remain on the support under the generators.
+A generator with a plane joining a support axis to another level rotates
+all support words out of the space; the call then returns `$Failed` with
+a message naming those levels. `"Subalgebra" -> True` keeps the
+generators without such planes and classifies them again:
+
+```wl
+free = FindSymmetries[hop[d[], f[]], levels];
+{free["LieAlgebra"], OperatorMultiplets[free, {d[]}, "Subalgebra" -> True]["LieAlgebra"]}
+(* {"u(1) + su(4)", "su(2) + su(2)"} *)
+```
+
+The signatures then contain only the identities enforced by this
+stabilizer. The [reference](../Reference/README.md#operatormultiplets)
+lists the multiplet fields and their normalization.

@@ -33,6 +33,10 @@ SelectionRules::usage =
   "SelectionRules[basis, op] returns nonzero blocks of a SNEG operator or a ManyBodySymmetry between sectors of a SymmetryAdaptedBasis or DiscreteSymmetryBasis. Antiunitary blocks act on conjugated ket coefficients.";
 MultipletBasis::usage =
   "MultipletBasis[result] constructs complete orthonormal multiplets and normalized ladders for a fermionic U(1) and SU(2) product algebra. \"Hamiltonian\" -> H diagonalizes H on the copy indices of each multiplet. \"LadderPhases\" specifies exact phase factors multiplying JPlus in simple-root order. The default \"MaxModes\" is 8.";
+OperatorMultiplets::usage =
+  "OperatorMultiplets[result, support, d] decomposes the operators on the support levels through Majorana degree d (default 2, All for the full range) into irreducible multiplets of a classified fermionic FindSymmetries algebra acting by commutators. \"Parity\" -> All (default), 1 or -1 selects the degrees. \"Subalgebra\" -> True keeps only the generators that preserve the support. \"MaxWords\" defaults to 1024.";
+CorrelatorSignature::usage =
+  "CorrelatorSignature[multiplets, A, B] gives, for each OperatorMultiplets multiplet contributing to <<A;B>>, the matrix on its copy indices that fixes this correlator in every ensemble invariant under the algebra. Equal signatures imply identical correlators; an empty association implies a vanishing one. CorrelatorSignature[multiplets, A] uses B = A^dagger.";
 ReducedMatrixElements::usage =
   "ReducedMatrixElements[basis, op] resolves a SNEG operator in a MultipletBasis into tensor ranks and components. Each reduced matrix acts on the multiplicity indices and multiplies the ket-operator-bra Clebsch-Gordan coefficients.";
 NRGSymmetry::usage =
@@ -53,6 +57,7 @@ Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "Enhancements.wl"}]];
 Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "Discrete.wl"}]];
 Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "Weights.wl"}]];
 Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "Multiplets.wl"}]];
+Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "OperatorMultiplets.wl"}]];
 Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "NRG.wl"}]];
 Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "NRGData.wl"}]];
 Get[FileNameJoin[{DirectoryName[$InputFileName], "Kernel", "NRGModel.wl"}]];

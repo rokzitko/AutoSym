@@ -437,6 +437,76 @@ tuples. These routines retain complete vectors, requiring $O(D^2)$
 storage and up to cubic work for dense basis changes; repeated tensor
 projections add a factor set by the allowed ranks and components.
 
+## Operator multiplets and invariant correlators
+
+### Commutators on a word space
+
+A quadratic generator maps each word of degree $k$ to words of the same
+degree. In the word basis `wordMatrix` gives the coefficients of
+$`-i[G,O]`$, so $i$ times its square block represents
+$`\mathop{\mathrm{ad}}_G=[G,\cdot]`$. All words of one degree have the
+same trace norm. Hence $`\mathop{\mathrm{ad}}_G`$ is Hermitian for the
+Euclidean product of coefficients, and the weight spaces of the Cartan
+generators are orthogonal. They are resolved exactly as for states. An
+operator of weight $\mu$, $`[C_i,O]=\mu_iO`$, shifts state weights by
+$\mu$, so operator and state weights share the root coordinates.
+
+Let $S$ be the support axes. Suppose a generator has $`g_{ab}\ne0`$ with
+$a\in S$ and $b\notin S$. For a word $W$ on $S$ containing $a$,
+$`[G,B_W]`$ then contains the word with $a$ replaced by $b$. Distinct
+replacements give distinct words, so this term cannot cancel. The words
+on $S$ of any nonzero degree are therefore invariant exactly when no
+generator has such a plane. The generators without these planes form
+the stabilizer subalgebra. Its rows are the null space of the mixing
+columns of the coefficient matrix.
+
+### Aligning repeated copies
+
+Highest vectors of equal parity and weight generate equivalent irreps,
+also at different degrees. Let $`v_1`$ be the reference highest vector and
+$`v_a`$ that of copy $a$, both normalized. The unique intertwiner with
+$`\varphi_a(v_1)=v_a`$ satisfies $`\varphi_a(Pv_1)=Pv_a`$ for every product
+$P$ of generators. By Schur's lemma $`\varphi_a^\dagger\varphi_a`$ is a
+scalar, equal to one by the normalization. Breadth-first search from
+$`v_1`$ keeps the products that enlarge the span until the Weyl dimension
+is reached.
+
+The intertwiner commutes with the Cartan generators and hence with the
+weight projectors. At each weight select independent projected products
+of the reference copy and Gram–Schmidt them into $`E_{p1}`$. Applying
+the same coefficients to the projected products of copy $a$ gives
+$`E_{pa}=\varphi_a(E_{p1})`$, an orthonormal basis with the same
+generator matrices. The calculation uses $`v_a/s_a`$, where $`s_a`$ is
+the first nonzero coefficient. This usually removes normalization radicals;
+the factor $`s_a/s_1`$ is restored at the end. Orthonormality of every
+copy and equality of all generator matrices are checked exactly.
+
+### Schur's lemma for correlators
+
+Let $`H'`$ and $\rho$ commute with every generator. The connected group
+then acts by $`O\mapsto UOU^\dagger`$ and leaves invariant
+$`F(X,Y)=\langle\langle X;Y^\dagger\rangle\rangle`$. This holds for every
+correlator built from $\rho$, the propagators $`e^{\mp iH't}`$ or
+$`e^{-\tau H'}`$ and the two operators; $F$ is linear in $X$ and antilinear
+in $Y$. On the components of two copies it is an invariant sesquilinear
+form. It therefore vanishes between inequivalent irreps and equals
+$`\delta_{pq}M_{ab}`$ between aligned equivalent ones. Expanding $A$ and
+$`B^\dagger`$ gives
+
+```math
+\langle\langle A;B\rangle\rangle=F(A,B^\dagger)
+=\sum_\lambda\sum_{a,b}M^\lambda_{ab}\sum_p\alpha^\lambda_{pa}\bigl(\beta^\lambda_{pb}\bigr)^* .
+```
+
+An even Hamiltonian conserves fermion parity, and the multiplets are
+separated by parity. This also removes correlators between even and odd
+operators. The signature determines a correlator up to the matrices
+$`M^\lambda`$; it does not exclude further identities from discrete or
+accidental symmetries. Weight spaces, highest vectors and products are
+exact. For an irrep of dimension $n$ the search applies each generator
+to at most $n$ vectors, and the alignment check compares $`n^2`$ matrix
+elements per generator and copy.
+
 ## Searching for exact frequencies
 
 ### Leakage out of a trial space

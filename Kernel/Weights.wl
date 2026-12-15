@@ -14,14 +14,14 @@ parityBlocks[states_] := Module[{parity, groups, rows = IdentityMatrix[Length[st
   Table[weightBlock[parity[First[g]], {}, rows[[g]]], {g, groups}]
 ];
 
-splitWeight[block_, mat_] := Module[
+splitWeight[block_, mat_, head_:SymmetryAdaptedBasis] := Module[
   {v = block["Vectors"], sub, values, eig, groups},
   sub = Simplify[restrict[v, mat, v]];
   If[DiagonalMatrixQ[sub],
     values = Diagonal[sub]; eig = IdentityMatrix[Length[v]],
     {values, eig} = Eigensystem[sub];
     If[!VectorQ[values, NumericQ] || MatrixRank[eig] != Length[v],
-      Message[SymmetryAdaptedBasis::diag]; Throw[$Failed, invalid]]];
+      With[{h = head}, Message[h::diag]]; Throw[$Failed, invalid]]];
   groups = GatherBy[Range[Length[v]], Simplify[values[[#]]] &];
   Table[weightBlock[block["Parity"], Append[block["Weight"], values[[First[indices]]]],
     Simplify[Orthogonalize[eig[[indices]]] . v]], {indices, groups}]
@@ -81,18 +81,24 @@ IrrepDecomposition[result_Association, opts:OptionsPattern[]] := Catch[Block[{BA
     highestWeights[result, basis]
 ]], invalid];
 
-highestWeights[result_, basis_] := Module[
-  {blocks, states, matrices, simple, positive, rho, weights, records,
-   v, higher, raised, copies, lambda, labels, dim, tol = 10^-12, multiplets},
-  blocks = basis["Blocks"];
-  states = basis["FockStates"];
+highestWeights[result_, basis_] := Module[{states = basis["FockStates"]},
   makebasis[basis["Levels"]];
+  weightMultiplets[result, basis["Blocks"],
+    If[Lookup[result, "PositiveRoots", {}] === {}, {},
+      matrixrepresentationvcsparse[#, states] & /@ result["Generators"]],
+    Length[states], IrrepDecomposition]
+];
+
+(* Shared by states and operators. The matrices represent the generators
+   in the coordinates of the block rows; total is the dimension checked. *)
+weightMultiplets[result_, blocks_, matrices_, total_, head_] := Module[
+  {simple, positive, rho, weights, records,
+   v, higher, raised, copies, lambda, labels, dim, tol = 10^-12, multiplets},
   positive = Lookup[result, "PositiveRoots", {}];
   If[positive =!= {},
     simple = result["SimpleRoots"];
     rho = Total[positive]/2;
-    weights = (result["CartanNormalization"] . N[#["Weight"], 50] &) /@ blocks;
-    matrices = matrixrepresentationvcsparse[#, states] & /@ result["Generators"]];
+    weights = (result["CartanNormalization"] . N[#["Weight"], 50] &) /@ blocks];
   records = Reap[Do[
     v = blocks[[i]]["Vectors"];
     copies = v; labels = {}; dim = 1;
@@ -110,13 +116,13 @@ highestWeights[result_, basis_] := Module[
       dim = Times @@ ((positive . (lambda+rho))/(positive . rho));
       If[Max[Abs[labels-Round[labels]]] > tol || Min[Round[labels]] < 0 ||
          Abs[dim-Round[dim]] > tol || Round[dim] < 1,
-        Message[IrrepDecomposition::roots]; Throw[$Failed, invalid]]];
+        With[{h = head}, Message[h::roots]]; Throw[$Failed, invalid]]];
     Sow[<|"Parity" -> blocks[[i]]["Parity"], "HighestWeight" -> blocks[[i]]["Weight"],
       "DynkinLabels" -> Round[labels], "Dimension" -> Round[dim],
       "Multiplicity" -> Length[copies], "Vectors" -> copies|>],
     {i, Length[blocks]}]];
   multiplets = Flatten[Last[records], 1];
-  If[Total[(#["Dimension"] #["Multiplicity"] &) /@ multiplets] != Length[states],
-    Message[IrrepDecomposition::roots]; Throw[$Failed, invalid]];
+  If[Total[(#["Dimension"] #["Multiplicity"] &) /@ multiplets] != total,
+    With[{h = head}, Message[h::roots]]; Throw[$Failed, invalid]];
   multiplets
 ];

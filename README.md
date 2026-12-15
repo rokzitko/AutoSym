@@ -102,6 +102,7 @@ free orbital from `levels` would instead remove its rotations entirely.
 | Which levels must cross? | [Unitary and antiunitary symmetries of Andreev qubits](Examples/Andreev/README.md) |
 | Is a spectral line protected? | [Linear and cubic eigenoperators](Examples/AssistedHopping/README.md) |
 | How do I construct multiplets and operator matrices? | [Selection rules and reduced elements](docs/Methods/README.md#many-body-states-and-selection-rules) |
+| Which correlators must coincide by symmetry? | [Operator multiplets and correlator identities](docs/Methods/README.md#operator-multiplets-and-correlator-identities) |
 | Which symmetries extend to a Wilson chain? | [NRG Ljubljana, spectra and susceptibilities](docs/NRG/README.md) |
 | How do I turn a cluster into an NRG calculation? | [Generate a model and validate the first shell](docs/NRG/README.md#generating-a-calculation-directory) |
 | How do I test a candidate discovery? | [Research workflow](docs/Research/README.md) |

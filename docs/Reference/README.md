@@ -18,7 +18,8 @@ use the names `h` for the Hamiltonian and `levels` for the ordered templates.
   most one component of that moment may occur per monomial.
 - Only the continuous search, enhancement scan and NRG matching have a
   `"Spins"` option. `ConservedQ` tests any commutator SNEG can evaluate.
-  The word, discrete and state-space searches here require pure fermions.
+  The word, discrete, state-space and operator-multiplet routines here
+  require pure fermions.
 - A documented input or resource error normally gives a message and
   `$Failed`. Inspect the **first** message before indexing an answer.
   Unsupported call patterns may stay unevaluated in Wolfram Language.
@@ -266,6 +267,58 @@ coefficient per factor and sum all pieces; no extra dimension factor
 enters. A sum of tensors is resolved by orthogonal projection over the
 complete projection spaces. Inexact operators or incompatible bases
 fail. Cost grows with the number of copy pairs and allowed ranks.
+
+## Operator multiplets
+
+### OperatorMultiplets
+
+`OperatorMultiplets[r, support, d]` defaults to `d=2`, `"Parity" -> All`,
+`"MaxWords" -> 1024`, `"Subalgebra" -> False`. It requires a classified
+fermionic `FindSymmetries` result with numerical Cartan generators and
+distinct `support` levels from `r["Levels"]`. The space consists of the
+ordered Hermitian words on the support axes with Majorana degrees
+$1,\ldots,d$ (`All` for every degree) of the selected parity; the identity
+is excluded. A generator $G$ acts by $`O\mapsto[G,O]`$.
+
+The result has `Levels`, `Modes`, `Support`, the `LieAlgebra`, `Generators`
+and `CartanGenerators` actually used, `Words` in order of degree and then
+of index set, and `Multiplets`. A multiplet collects all copies with the
+same parity and highest weight, also across degrees. It has `Parity`,
+`HighestWeight` (eigenvalues of $`[C_i,\cdot]`$ in `CartanGenerators`
+order), `DynkinLabels`, `Dimension`, `Multiplicity`, `Degrees` (one per
+copy), `Weights` (one per component, highest first), `Coefficients` and
+`Operators`. `Coefficients[[p,a]]` is the row of component `p` of copy `a`
+over `Words`, and `Operators[[p,a]]` the SNEG operator. All rows together
+form a unitary matrix. A row of degree $k$ has
+$`2^{-M}\mathop{\mathrm{Tr}}(E^\dagger E)=2^{-k}`$. The generators have
+identical matrices on the components of every copy. The phases follow
+from the construction, not from a Condon–Shortley convention.
+
+A generator with a plane joining a support axis to another level gives
+a message naming those levels and `$Failed`. With `"Subalgebra" -> True`
+the generators without such planes are classified again and used. An
+unclassified or local-moment result, unknown or repeated levels, an
+invalid degree or parity, more than `"MaxWords"` words, a non-numerical
+Cartan action or a failed exact check also fail. For each degree $k$ the
+Cartan matrices have size $`\binom{2m}{k}`$ for $m$ support modes. Each
+component needs one generator path and each copy an exact check of
+$`(\dim)^2`$ matrix elements per generator. All 255 words of two spinful
+orbitals under $`\mathfrak{so}(7)`$ take of order 10 s.
+
+### CorrelatorSignature
+
+`CorrelatorSignature[m, A, B]` takes an `OperatorMultiplets` result and
+exact SNEG operators that are combinations of its `Words` and the
+identity; the identity component is dropped. It returns an association
+from multiplet indices to matrices
+$`S_{ab}=\sum_p\alpha_{pa}\beta_{pb}^*`$ on the copy indices, where
+$`\alpha_{pa}`$ and $`\beta_{pa}`$ are the component coordinates of $A$
+and $`B^\dagger`$. Only nonzero matrices are listed.
+`CorrelatorSignature[m, A]` uses $`B=A^\dagger`$. No options. Odd and
+non-Hermitian operators are allowed. Inexact coefficients, other modes
+or words outside the space give `$Failed`. Equal signatures imply equal
+$`\langle\langle A;B\rangle\rangle`$ in every invariant ensemble; see
+the [derivation](../Algorithms/README.md#schurs-lemma-for-correlators).
 
 ## Wilson-chain interface
 
