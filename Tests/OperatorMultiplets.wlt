@@ -104,6 +104,57 @@ VerificationTest[
   TestID -> "Spin(7): quartic operators 1+7+27+35"]
 
 VerificationTest[
+  Module[{levels = {d[], f[]}, h0 = AndersonZBW[d[], f[], 3, 1, 0, 2], delta, probes, run, bog,
+    fields},
+    delta = nc[d[AN,DO], d[AN,UP]];
+    probes = {number[d[]] - 1, I (delta - conj[delta]), delta + conj[delta]};
+    (* Charge versus pair phase, and charge versus pair amplitude. *)
+    run[h_] := With[{m = OperatorMultiplets[FindSymmetries[h, levels], {d[]}],
+        data = lehmannData[h, levels, {#, #} & /@ probes, 1/2]},
+      {SameQ @@ (CorrelatorSignature[m, #] & /@ Most[probes]),
+       CorrelatorSignature[m, First[probes]] === CorrelatorSignature[m, Last[probes]],
+       data[[1]] =!= {} && sameLehmannQ[data[[1]], data[[2]]], sameLehmannQ[data[[1]], data[[3]]]}];
+    bog = {d[AN,UP] + d[CR,DO], d[AN,UP] - d[CR,DO]};
+    fields = OperatorMultiplets[FindSymmetries[h0, levels], {d[]}, 1];
+    {run /@ {h0, h0 + (spinz[d[]] + spinz[f[]])/3, h0 + number[d[]] - 1},
+     CorrelatorSignature[fields, First[bog], conj[Last[bog]]],
+     CorrelatorSignature[fields, d[AN,UP]] === CorrelatorSignature[fields, d[CR,DO]],
+     CorrelatorSignature[fields, d[AN,UP], d[AN,DO]] ===
+       CorrelatorSignature[fields, d[CR,DO], d[CR,UP]],
+     With[{data = lehmannData[h0, levels, {{First[bog], conj[Last[bog]]},
+         {d[AN,UP], d[CR,UP]}, {d[CR,DO], d[AN,DO]}, {d[AN,UP], d[AN,DO]}, {d[CR,DO], d[CR,UP]}}, 1/2]},
+       {data[[1]], data[[2]] =!= {} && sameLehmannQ[data[[2]], data[[3]]],
+        data[[4]] =!= {} && sameLehmannQ[data[[4]], data[[5]]]}]}],
+  {{{True, False, True, False}, {True, False, True, False}, {False, False, False, False}},
+   <||>, True, True, {{}, True, True}},
+  TestID -> "Proximitized dot: charge and pair phase, Bogoliubov channels"]
+
+VerificationTest[
+  Module[{levels = {d[1], d[2], f[1], f[2]}, base, hj, ht, singlet, bonds, spins, m, data, mt,
+    tunnel},
+    base = AndersonZBW[d[1], f[1], 3, 1] + AndersonZBW[d[2], f[2], 3, 1];
+    hj = base + 2 spinspin[d[1], d[2]];
+    ht = base + hop[d[1], d[2]];
+    singlet = nc[d[AN,1,DO], d[AN,2,UP]] - nc[d[AN,1,UP], d[AN,2,DO]];
+    bonds = {hop[d[1], d[2]], current[d[1], d[2]], singlet + conj[singlet],
+      I (singlet - conj[singlet])};
+    spins = {spinz[d[1]] + spinz[d[2]], spinz[d[1]] - spinz[d[2]]};
+    m = OperatorMultiplets[FindSymmetries[hj, levels], {d[1], d[2]}];
+    data = lehmannData[hj, levels, Append[{#, #} & /@ Join[bonds, spins], spins], 1/2];
+    mt = OperatorMultiplets[FindSymmetries[ht, levels], {d[1], d[2]}];
+    tunnel = lehmannData[ht, levels, {#, #} & /@ bonds, 1/2];
+    (* The uniform-staggered cross response vanishes by the discrete
+       exchange of the impurities, not by the continuous group. *)
+    {SameQ @@ (CorrelatorSignature[m, #] & /@ bonds),
+     First[data] =!= {} && AllTrue[data[[2 ;; 4]], sameLehmannQ[First[data], #] &],
+     sameLehmannQ[data[[5]], data[[6]]], CorrelatorSignature[m, First[spins], Last[spins]] =!= <||>,
+     data[[7]], SameQ @@ (CorrelatorSignature[mt, #] & /@ Rest[bonds]),
+     tunnel[[2]] =!= {} && AllTrue[tunnel[[3 ;;]], sameLehmannQ[tunnel[[2]], #] &],
+     sameLehmannQ[tunnel[[1]], tunnel[[2]]]}],
+  {True, True, False, True, {}, True, True, False},
+  TestID -> "Two impurities: bond, current and nonlocal pairing; no uniform-staggered relation"]
+
+VerificationTest[
   Module[{r = FindSymmetries[hop[d[], f[]], {d[], f[]}], m},
     m = OperatorMultiplets[r, {d[]}, "Subalgebra" -> True];
     {r["LieAlgebra"], OperatorMultiplets[r, {d[]}], m["LieAlgebra"],

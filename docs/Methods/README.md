@@ -388,9 +388,31 @@ the entire operator matrix in the occupation basis.
 
 `OperatorMultiplets` lets the algebra act by commutators on all operators
 of chosen support levels, through a Majorana degree (default two), and
-splits this space into irreducible multiplets. At the Spin(7) point
-$J=-4U$ of the Hund cluster the dot fields form the spinor, and the dot
-bilinears the vector and adjoint representations:
+splits this space into irreducible multiplets. On the symmetric Anderson
+dot of the first section the fields form one $(2,2)$ multiplet, and the
+bilinears the spin and isospin triplets:
+
+```wl
+om = OperatorMultiplets[r0, {d[]}];
+Lookup[om["Multiplets"], {"Parity", "Dimension", "DynkinLabels"}]
+(* {{-1, 4, {1, 1}}, {1, 3, {0, 2}}, {1, 3, {2, 0}}} *)
+```
+
+`CorrelatorSignature[om, A, B]` expands $A$ and $`B^\dagger`$ in the
+multiplet components. For each contributing multiplet it returns a matrix
+on the copy indices; `CorrelatorSignature[om, A]` takes $`B=A^\dagger`$.
+The charge and both quadratures of the local pair
+$`\Delta=d_\downarrow d_\uparrow`$ belong to the isospin triplet:
+
+```wl
+delta = nc[d[AN,DO], d[AN,UP]];
+CorrelatorSignature[om, #] & /@ {number[d[]] - 1, delta + conj[delta],
+  I (delta - conj[delta]), 2 spinz[d[]]}
+(* {<|3 -> {{2}}|>, <|3 -> {{2}}|>, <|3 -> {{2}}|>, <|2 -> {{2}}|>} *)
+```
+
+At the Spin(7) point $J=-4U$ of the Hund cluster the dot fields form the
+spinor, and the dot bilinears the vector and adjoint representations:
 
 ```wl
 r7 = FindSymmetries[hh /. j -> -12, Join[dots, bath]];
@@ -399,9 +421,6 @@ Lookup[om["Multiplets"], {"Parity", "Dimension", "Multiplicity", "Degrees"}]
 (* {{-1, 8, 1, {1}}, {1, 7, 1, {2}}, {1, 21, 1, {2}}} *)
 ```
 
-`CorrelatorSignature[om, A, B]` expands $A$ and $`B^\dagger`$ in the
-multiplet components. For each contributing multiplet it returns a matrix
-on the copy indices; `CorrelatorSignature[om, A]` takes $`B=A^\dagger`$.
 The orbital spin difference, the symmetric interorbital hopping and the
 interorbital singlet pair are three components of the vector:
 
@@ -430,12 +449,14 @@ lemma gives
 The matrices $`M^\lambda`$ depend on $`H'`$, $\rho$ and the kind of
 correlator, retarded, Matsubara, static or equal-time, but not on $A$ or
 $B$. Equal signatures therefore imply equal correlators at every frequency
-and temperature, and an empty signature a vanishing one. Here the three
-susceptibilities coincide, and the staggered and total orbital spins do
-not mix. Different signatures leave the correlators unrelated by this
-group; a discrete symmetry can still relate them. The identity component
-of an operator is dropped. It does not affect commutator Green's functions
-or connected correlations, but it does change $`\langle AB\rangle`$.
+and temperature, and an empty signature a vanishing one. On the Anderson
+dot the charge susceptibility equals both pairing susceptibilities. At
+the Spin(7) point the three susceptibilities coincide, and the staggered
+and total orbital spins do not mix. Different signatures leave the
+correlators unrelated by this group; a discrete symmetry can still
+relate them. The identity component of an operator is dropped. It does
+not affect commutator Green's functions or connected correlations, but
+it does change $`\langle AB\rangle`$.
 
 $`H'`$ is typically the cluster together with its bath. The generators
 found for a cluster must be [extended into the reservoir](../Research/README.md#extend-a-cluster-into-a-reservoir)
@@ -458,7 +479,8 @@ Lookup[odd["Multiplets"], {"Dimension", "Multiplicity", "Degrees"}]
 (* {{4, 2, {1, 3}}} *)
 fUp = nc[d[AN,UP], number[d[], DO] - 1/2];
 fDo = nc[d[AN,DO], number[d[], UP] - 1/2];
-{CorrelatorSignature[odd, fUp, d[CR,UP]], CorrelatorSignature[odd, fDo, d[CR,DO]]}
+{CorrelatorSignature[odd, fUp, d[CR,UP]],
+  CorrelatorSignature[odd, fDo, d[CR,DO]]}
 (* {<|1 -> {{0, 0}, {-1, 0}}|>, <|1 -> {{0, 0}, {-1, 0}}|>} *)
 CorrelatorSignature[odd, fUp] === CorrelatorSignature[odd, conj[fDo]]
 (* True *)
@@ -478,10 +500,13 @@ generators without such planes and classifies them again:
 
 ```wl
 free = FindSymmetries[hop[d[], f[]], levels];
-{free["LieAlgebra"], OperatorMultiplets[free, {d[]}, "Subalgebra" -> True]["LieAlgebra"]}
+{free["LieAlgebra"],
+  OperatorMultiplets[free, {d[]}, "Subalgebra" -> True]["LieAlgebra"]}
 (* {"u(1) + su(4)", "su(2) + su(2)"} *)
 ```
 
 The signatures then contain only the identities enforced by this
 stabilizer. The [reference](../Reference/README.md#operatormultiplets)
-lists the multiplet fields and their normalization.
+lists the multiplet fields and their normalization. Further examples
+cover a [proximitized dot and two impurities](../../Examples/Correlators/README.md)
+and [three Hund-coupled orbitals](../../Examples/Orbitals/README.md#which-orbital-responses-coincide).

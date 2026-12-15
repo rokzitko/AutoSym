@@ -46,7 +46,7 @@ denote Wolfram Language arguments. Supply templates such as `d[]` and
 | Constructor or transformation | Calculation and independent check |
 |---|---|
 | `HubbardAtom[d,u,x]` (default `x=0`) | [Spin and charge on one level](Foundations/README.md); [tests](../Tests/Continuous.wlt) |
-| `AndersonZBW[d,f,u,v,x,gap]` (last two default zero) | [Staggered isospin](../README.md#getting-started), [irreps and matrices](../docs/Methods/README.md), [Lehmann sums](../Tests/NRGSolver.wl) |
+| `AndersonZBW[d,f,u,v,x,gap]` (last two default zero) | [Staggered isospin](../README.md#getting-started), [irreps and matrices](../docs/Methods/README.md), [Lehmann sums](../Tests/NRGSolver.wl), [correlator identities](Correlators/README.md) |
 | Complex hopping, pairing and noncollinear fields | [Broken symmetries and a direct Dirac-basis count](../Tests/Continuous.wlt) |
 | Partial particle-hole rotation | [Hidden spin](Foundations/README.md) |
 | `KondoZBW[s,bath,exchanges]` | [Equivalent and inequivalent channels](Foundations/README.md) |

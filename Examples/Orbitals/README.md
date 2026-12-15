@@ -171,3 +171,46 @@ the [two-orbital Hund cluster](../../docs/Methods/README.md#finding-enhanced-sym
 have the same rank and dimension. Their long and short roots distinguish
 them. To extend either symmetry to a Wilson chain one must check each
 added bond and site energy.
+
+## Which orbital responses coincide?
+
+The orbital symmetry decides which local susceptibilities must be equal.
+Compare the charge, the dipole $`L_z`$, the quadrupoles
+$`Q_1\propto n_x-n_y`$ and
+$`Q_2\propto\sum_\sigma(d_{x\sigma}^\dagger d_{y\sigma}+\mathrm{H.c.})`$,
+and the real parts of the orbital-scalar and quadrupolar singlet pairs
+$`P_0=\sum_m P_{mm}/\sqrt3`$ and $`P_2=(P_{xx}-P_{yy})/\sqrt2`$, where
+$`P_{mm}=d_{m\downarrow}d_{m\uparrow}`$. All six probes have the same
+trace norm, so equal signatures mean equal correlators. The calculation
+groups them by signature, at generic parameters and at $U=3J$, $x=0$:
+
+```wl
+pairs = nc[d[AN,#,DO], d[AN,#,UP]] & /@ Range[3];
+re[p_] := p + conj[p];
+probes = {(Total[number /@ dots] - 3)/Sqrt[3], re[Total[pairs]]/Sqrt[3],
+  current[d[1],d[2]]/Sqrt[2], (number[d[1]] - number[d[2]])/Sqrt[2],
+  hop[d[1],d[2]]/Sqrt[2], re[pairs[[1]] - pairs[[2]]]/Sqrt[2]};
+names = {"N", "P0", "Lz", "Q1", "Q2", "P2"};
+classes[uu_, gate_, alpha_] := Module[{r, m, s},
+  r = FindSymmetries[ThreeOrbitalZBW[dots, bath, uu, 1, 1, alpha, gate],
+    Join[dots, bath]];
+  m = OperatorMultiplets[r, dots];
+  s = CorrelatorSignature[m, #] & /@ probes;
+  Map[names[[#]] &, GatherBy[Range[6], s[[#]] &], {2}]];
+Table[classes[Sequence @@ p, alpha], {p, {{8, 1}, {3, 0}}}, {alpha, {1, 0}}]
+(* {{{{"N"}, {"P0"}, {"Lz"}, {"Q1", "Q2"}, {"P2"}},
+     {{"N"}, {"P0", "P2"}, {"Lz", "Q1", "Q2"}}},
+    {{{"N", "P0"}, {"Lz"}, {"Q1", "Q2", "P2"}},
+     {{"N", "P0", "Lz", "Q1", "Q2", "P2"}}}} *)
+```
+
+For Kanamori the orbital rotations form SO(3). The dipole ($L=1$) and
+the quadrupoles ($L=2$) lie in different multiplets, so the
+orbital-moment and quadrupolar responses are independent, and so are the
+scalar and quadrupolar pairing channels. Dworin–Narath has the full
+SU(3). The eight orbital generators then form one octet, and the six
+symmetric singlet pairs one sextet. At $U=3J$, $x=0$ the isospin
+rotations relate charge to scalar pairing in both models. For Kanamori
+they also relate the quadrupolar density to the quadrupolar pair, while
+$`L_z`$ remains an isospin singlet. For Dworin–Narath all six probes lie
+in the 21 of $`\mathfrak{usp}(6)`$ and have identical correlators.

@@ -104,6 +104,9 @@ index = {
     "a-sum-rule-away-from-the-enhancement": ["spectral moments", "dark orbital"],
     "a-one-body-spin-orbit-perturbation": ["spin-orbit coupling"],
     "why-pair-rotations-return": ["Dworin--Narath model", "symplectic symmetry"],
+    "which-orbital-responses-coincide": ["orbital susceptibility", "quadrupole"],
+    "charge-and-pair-phase-on-a-proximitized-dot": ["Anderson model!superconducting", "Nambu Green's function"],
+    "bond-current-and-nonlocal-pairing-between-two-impurities": ["two-impurity Anderson model", "nonlocal pairing"],
 }
 
 
@@ -162,6 +165,7 @@ chapter("nrg", "docs/NRG")
 chapter("Foundations", "Examples/Foundations")
 chapter("Orbitals", "Examples/Orbitals", figures=[("what-splits-in-the-atom", "orbitals")])
 chapter("Andreev", "Examples/Andreev")
+chapter("Correlators", "Examples/Correlators")
 figures = {
     "ParallelDots": [("a-continuous-charge-or-a-reflection", "contacts")],
     "Anisotropy": [("polarized-lines", "polarization")],

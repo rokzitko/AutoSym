@@ -178,6 +178,7 @@ if __name__ == "__main__":
             study(script, args.update)
     if args.only in (None, "sessions"):
         for path in [".", "Examples/Foundations", "Examples/Orbitals", "Examples/Andreev",
+                     "Examples/Correlators",
                      "docs/Methods", "docs/Laboratory", "docs/NRG"]:
             session(ROOT / path / "README.md", args.solver)
     if args.only in (None, "markdown"):
