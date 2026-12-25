@@ -154,3 +154,10 @@ models, Hund, multichannel Kondo, SU(4), three-orbital and two Andreev
 junction constructors. Tests also perform an explicit canonical change of
 variables. Run `python3 docs/check.py` to reproduce the worked examples
 and check the documentation; see [building the manual](docs/manual/README.md).
+
+## License
+
+Copyright (C) 2026 Rok Zitko
+
+AutoSym is distributed under the [GNU General Public License](LICENSE),
+version 2 or, at your option, any later version (`GPL-2.0-or-later`).
